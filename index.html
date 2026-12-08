@@ -1,0 +1,3170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pip's Forest Mouse Adventure Lab</title>
+  <style>
+    /* ==========================================================================
+       1. RESET, FONTS & FOREST THEME VARIABLES
+       ========================================================================== */
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap');
+
+    :root {
+      --sky-top: #7dd3fc;
+      --sky-bottom: #e0f2fe;
+      --grass-light: #86efac;
+      --grass-mid: #4ade80;
+      --grass-dark: #16a34a;
+      --forest-deep: #14532d;
+      --wood-light: #d97706;
+      --wood-dark: #78350f;
+      --cream: #fefce8;
+      --gold: #facc15;
+      --coral: #fb7185;
+      --purple: #c084fc;
+      --shadow-soft: 0 8px 20px rgba(20, 83, 45, 0.22);
+      --shadow-btn: 0 6px 0 #15803d;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Fredoka', 'Comic Sans MS', 'Trebuchet MS', sans-serif;
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 42%, var(--grass-light) 42%, var(--grass-mid) 100%);
+      color: var(--forest-deep);
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ==========================================================================
+       2. DECORATIVE SKY, CLOUDS & FOREST BACKDROP
+       ========================================================================== */
+    .forest-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .sun {
+      position: absolute;
+      top: 18px;
+      right: 45px;
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fef08a 25%, #facc15 80%);
+      box-shadow: 0 0 40px #fde047;
+      animation: pulseSun 4s ease-in-out infinite;
+    }
+
+    @keyframes pulseSun {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 50px;
+      height: 38px;
+      animation: driftCloud linear infinite;
+    }
+    .cloud::before, .cloud::after {
+      content: '';
+      position: absolute;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 50%;
+    }
+    .cloud::before { width: 46px; height: 46px; top: -22px; left: 16px; }
+    .cloud::after { width: 34px; height: 34px; top: -14px; right: 16px; }
+
+    .cloud-1 { width: 110px; top: 24px; left: -120px; animation-duration: 42s; }
+    .cloud-2 { width: 90px; top: 75px; left: -100px; animation-duration: 58s; animation-delay: -18s; }
+    .cloud-3 { width: 125px; top: 36px; left: -140px; animation-duration: 50s; animation-delay: -30s; }
+
+    @keyframes driftCloud {
+      from { transform: translateX(0); }
+      to { transform: translateX(calc(100vw + 260px)); }
+    }
+
+    .rolling-hills {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 62%;
+    }
+
+    /* ==========================================================================
+       3. TOP HEADER BAR & BADGE BACKPACK
+       ========================================================================== */
+    header {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 18px;
+      background: rgba(254, 252, 232, 0.92);
+      border-bottom: 4px solid #22c55e;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-size: clamp(1.1rem, 2.2vw, 1.55rem);
+      font-weight: 700;
+      color: #15803d;
+      text-shadow: 1px 1px 0 #bbf7d0;
+    }
+
+    .badge-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #dcfce7;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 3px solid #4ade80;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .badge-bar-label {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #166534;
+      margin-right: 4px;
+    }
+
+    .badge-slot {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #bbf7d0;
+      border: 2px dashed #4ade80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s;
+      position: relative;
+    }
+
+    .badge-slot.earned {
+      background: radial-gradient(circle, #fef08a 20%, #facc15 100%);
+      border: 2px solid #ca8a04;
+      box-shadow: 0 3px 8px rgba(202, 138, 4, 0.4);
+      transform: scale(1.08);
+    }
+
+    .badge-slot.locked {
+      filter: grayscale(1);
+      opacity: 0.45;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-pill {
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+
+    .btn-pill:active {
+      transform: translateY(3px);
+    }
+
+    .btn-map {
+      background: #22c55e;
+      color: white;
+      box-shadow: 0 4px 0 #15803d;
+    }
+
+    .btn-sound {
+      background: #38bdf8;
+      color: white;
+      box-shadow: 0 4px 0 #0284c7;
+    }
+
+    .btn-teacher {
+      background: #fef08a;
+      color: #854d0e;
+      border: 2px solid #eab308;
+      font-size: 0.82rem;
+      padding: 6px 10px;
+    }
+
+    .btn-bonus {
+      background: linear-gradient(180deg, #f472b6 0%, #db2777 100%);
+      color: white;
+      box-shadow: 0 4px 0 #9d174d;
+      animation: pulseBonus 2.2s infinite;
+    }
+
+    @keyframes pulseBonus {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* ==========================================================================
+       4. MAIN VIEWPORT & SCREENS (WELCOME, MISSION MAP, PLAY ARENA)
+       ========================================================================== */
+    main {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 16px;
+      overflow: hidden;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* --- WELCOME OVERLAY CARD --- */
+    .welcome-card {
+      background: rgba(254, 252, 232, 0.96);
+      border: 6px solid #22c55e;
+      border-radius: 36px;
+      padding: 28px 36px;
+      max-width: 660px;
+      width: 94%;
+      text-align: center;
+      box-shadow: var(--shadow-soft);
+      animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.82); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .welcome-card h1 {
+      font-size: clamp(1.7rem, 3.5vw, 2.5rem);
+      color: #15803d;
+      margin: 10px 0 8px;
+    }
+
+    .welcome-card p {
+      font-size: clamp(1.05rem, 2vw, 1.3rem);
+      color: #166534;
+      margin-bottom: 22px;
+      line-height: 1.4;
+    }
+
+    .btn-huge {
+      font-family: inherit;
+      font-size: clamp(1.3rem, 2.6vw, 1.75rem);
+      font-weight: 700;
+      padding: 16px 38px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 8px 0 #14532d, 0 14px 24px rgba(20, 83, 45, 0.3);
+      transition: transform 0.12s;
+    }
+
+    .btn-huge:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-huge:active {
+      transform: translateY(5px);
+      box-shadow: 0 3px 0 #14532d;
+    }
+
+    /* --- FOREST MISSION MAP --- */
+    .map-container {
+      width: 100%;
+      max-width: 1120px;
+      height: 100%;
+      background: rgba(220, 252, 231, 0.88);
+      border: 6px solid #16a34a;
+      border-radius: 32px;
+      padding: 14px 20px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .map-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .map-header h2 {
+      font-size: clamp(1.25rem, 2.5vw, 1.8rem);
+      color: #14532d;
+    }
+
+    .map-board {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      background: radial-gradient(circle at 50% 50%, #bbf7d0 0%, #4ade80 100%);
+      border-radius: 24px;
+      border: 4px solid #22c55e;
+      overflow: hidden;
+    }
+
+    .map-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .map-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: clamp(64px, 7.5vw, 86px);
+      height: clamp(64px, 7.5vw, 86px);
+      border-radius: 50%;
+      border: 5px solid #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+      z-index: 4;
+    }
+
+    .map-node:hover:not(.locked) {
+      transform: translate(-50%, -50%) scale(1.13);
+    }
+
+    .map-node.completed {
+      background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
+      color: #713f12;
+      border-color: #fef9c3;
+    }
+
+    .map-node.current {
+      background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
+      color: white;
+      border-color: #ffe4e6;
+      animation: bounceNode 1.4s ease-in-out infinite;
+    }
+
+    .map-node.locked {
+      background: #94a3b8;
+      color: #f1f5f9;
+      border-color: #cbd5e1;
+      cursor: not-allowed;
+      opacity: 0.85;
+    }
+
+    @keyframes bounceNode {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -58%) scale(1.1); }
+    }
+
+    .node-num {
+      font-size: 0.85rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .node-icon {
+      font-size: clamp(1.3rem, 2.2vw, 1.75rem);
+      line-height: 1.1;
+    }
+
+    .node-label {
+      position: absolute;
+      bottom: -24px;
+      background: rgba(255, 255, 255, 0.94);
+      color: #14532d;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      border: 2px solid #22c55e;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .pip-map-marker {
+      position: absolute;
+      transform: translate(-50%, -115%);
+      width: 60px;
+      height: 60px;
+      pointer-events: none;
+      z-index: 6;
+      transition: left 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), top 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.25));
+    }
+
+    /* ==========================================================================
+       5. ACTIVE MISSION PLAY ARENA
+       ========================================================================== */
+    .mission-wrapper {
+      width: 100%;
+      max-width: 1120px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .instruction-bar {
+      background: rgba(254, 252, 232, 0.96);
+      border: 5px solid #22c55e;
+      border-radius: 26px;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow-soft);
+      flex-wrap: wrap;
+    }
+
+    .pip-guide-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .pip-avatar {
+      width: 62px;
+      height: 62px;
+      flex-shrink: 0;
+      animation: wigglePip 2.5s ease-in-out infinite;
+    }
+
+    @keyframes wigglePip {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(4deg); }
+    }
+
+    .instruction-text h3 {
+      font-size: clamp(1.05rem, 2vw, 1.4rem);
+      color: #15803d;
+    }
+
+    .instruction-text p {
+      font-size: clamp(0.95rem, 1.7vw, 1.2rem);
+      color: #1e293b;
+      font-weight: 600;
+    }
+
+    .mouse-helper-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #ecfdf5;
+      border: 3px solid #10b981;
+      border-radius: 20px;
+      padding: 6px 14px;
+      flex-shrink: 0;
+    }
+
+    .mouse-diagram {
+      width: 38px;
+      height: 52px;
+    }
+
+    .skill-badge-text {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #065f46;
+      text-align: center;
+      white-space: pre-line;
+    }
+
+    .progress-pill {
+      background: #fef08a;
+      border: 3px solid #eab308;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #854d0e;
+      white-space: nowrap;
+    }
+
+    .game-stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      background: radial-gradient(circle at 50% 35%, #bbf7d0 0%, #4ade80 65%, #22c55e 100%);
+      border: 6px solid #15803d;
+      border-radius: 30px;
+      overflow: hidden;
+      box-shadow: inset 0 0 30px rgba(20, 83, 45, 0.2), var(--shadow-soft);
+    }
+
+    /* ==========================================================================
+       6. MISSION INTERACTIVE ELEMENTS
+       ========================================================================== */
+    .game-item {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+    }
+
+    .game-item:hover {
+      transform: translate(-50%, -50%) scale(1.12);
+    }
+
+    .firefly {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: rgba(20, 83, 45, 0.25);
+      border: 3px dashed rgba(254, 240, 138, 0.7);
+      font-size: 2.3rem;
+      filter: brightness(0.65);
+    }
+
+    .firefly.lit {
+      background: radial-gradient(circle, #fef08a 15%, rgba(250, 204, 21, 0.4) 70%, transparent 100%);
+      border: 3px solid #facc15;
+      filter: brightness(1.15);
+      box-shadow: 0 0 28px #fde047;
+      transform: translate(-50%, -50%) scale(1.18);
+    }
+
+    .berry {
+      width: 68px;
+      height: 68px;
+      font-size: 2.8rem;
+      filter: drop-shadow(0 5px 5px rgba(0,0,0,0.25));
+    }
+
+    .berry.picked {
+      transition: all 0.45s ease-in;
+      top: 86% !important;
+      left: 50% !important;
+      transform: translate(-50%, -50%) scale(0.4);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .draggable-item {
+      width: 78px;
+      height: 78px;
+      font-size: 3rem;
+      cursor: grab;
+      z-index: 12;
+      filter: drop-shadow(0 6px 8px rgba(0,0,0,0.25));
+      touch-action: none;
+    }
+
+    .draggable-item.dragging {
+      cursor: grabbing;
+      transform: translate(-50%, -50%) scale(1.25) rotate(8deg);
+      z-index: 30;
+    }
+
+    .drop-zone {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      border-radius: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-weight: 700;
+      z-index: 4;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .drop-zone.highlight {
+      transform: translate(-50%, -50%) scale(1.08);
+      box-shadow: 0 0 28px #fde047;
+    }
+
+    .mushroom {
+      width: 86px;
+      height: 86px;
+      font-size: 3.2rem;
+      filter: drop-shadow(0 6px 6px rgba(0,0,0,0.2));
+    }
+
+    .bubble {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9), rgba(125, 211, 252, 0.55) 60%, rgba(56, 189, 248, 0.8));
+      border: 3px solid white;
+      box-shadow: inset 0 0 12px rgba(255,255,255,0.8), 0 6px 12px rgba(0,0,0,0.15);
+      font-size: 2rem;
+      animation: floatWobble 2.2s ease-in-out infinite;
+    }
+
+    @keyframes floatWobble {
+      0%, 100% { margin-left: -6px; }
+      50% { margin-left: 6px; }
+    }
+
+    .chest-card {
+      width: 112px;
+      height: 112px;
+      background: rgba(254, 252, 232, 0.85);
+      border: 4px solid #d97706;
+      border-radius: 24px;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: 0 8px 14px rgba(0,0,0,0.2);
+    }
+
+    .chest-emoji {
+      font-size: 3rem;
+      line-height: 1;
+    }
+
+    .chest-hint {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #fed7aa;
+      color: #9a3412;
+    }
+
+    .chest-card.unlocked {
+      border-color: #16a34a;
+      background: #dcfce7;
+    }
+
+    .chest-card.unlocked .chest-hint {
+      background: #86efac;
+      color: #14532d;
+    }
+
+    #pathCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+    }
+
+    .pop-feedback {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: #fef08a;
+      text-shadow: 0 3px 0 #14532d, 0 0 12px rgba(0,0,0,0.4);
+      pointer-events: none;
+      z-index: 50;
+      animation: floatUpFade 0.9s ease-out forwards;
+      white-space: nowrap;
+    }
+
+    @keyframes floatUpFade {
+      0% { transform: translate(-50%, -50%) scale(0.6); opacity: 1; }
+      100% { transform: translate(-50%, -145%) scale(1.15); opacity: 0; }
+    }
+
+    /* ==========================================================================
+       7. CELEBRATION MODAL & CONFETTI
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 83, 45, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .celebrate-card {
+      background: #fefce8;
+      border: 7px solid #facc15;
+      border-radius: 36px;
+      padding: 28px 34px;
+      max-width: 520px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.35);
+      animation: popIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .earned-badge-big {
+      width: 116px;
+      height: 116px;
+      margin: 10px auto 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fef08a 25%, #facc15 95%);
+      border: 6px solid #ca8a04;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+      box-shadow: 0 10px 25px rgba(234, 179, 8, 0.5);
+      animation: spinBounce 0.9s ease;
+    }
+
+    @keyframes spinBounce {
+      0% { transform: scale(0.2) rotate(-30deg); }
+      70% { transform: scale(1.15) rotate(8deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .celebrate-card h2 {
+      font-size: 2rem;
+      color: #15803d;
+      margin-bottom: 6px;
+    }
+
+    .celebrate-card p {
+      font-size: 1.25rem;
+      color: #166534;
+      margin-bottom: 20px;
+    }
+
+    .confetti-piece {
+      position: fixed;
+      width: 12px;
+      height: 12px;
+      top: -20px;
+      z-index: 120;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+
+    @keyframes confettiFall {
+      to {
+        transform: translateY(105vh) rotate(720deg);
+      }
+    }
+
+    .teacher-panel {
+      background: white;
+      border: 4px solid #16a34a;
+      border-radius: 24px;
+      padding: 22px;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .teacher-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    /* ==========================================================================
+       8. EARLY FINISHERS BONUS PLAYZONE & ANIMATED VISUAL CUES
+       ========================================================================== */
+    .cue-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fef08a;
+      border: 2px solid #eab308;
+      color: #713f12;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-top: 4px;
+    }
+
+    .cue-hand {
+      display: inline-block;
+      font-size: 1.2rem;
+      animation: handCueBob 0.9s ease-in-out infinite;
+    }
+
+    @keyframes handCueBob {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-4px) scale(1.18); }
+    }
+
+    .bonus-hub-card {
+      width: 100%;
+      max-width: 1060px;
+      height: 100%;
+      background: rgba(254, 242, 242, 0.94);
+      border: 6px solid #ec4899;
+      border-radius: 32px;
+      padding: 18px 24px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-soft);
+      overflow-y: auto;
+    }
+
+    .bonus-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      flex: 1;
+      align-items: stretch;
+      margin-top: 12px;
+    }
+
+    .bonus-card {
+      background: white;
+      border: 5px solid #f472b6;
+      border-radius: 26px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 8px 0 #fbcfe8;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .bonus-card:hover {
+      transform: translateY(-6px) scale(1.03);
+      border-color: #db2777;
+    }
+
+    .bonus-card-emoji {
+      font-size: 3.6rem;
+      margin-bottom: 6px;
+    }
+
+    .bonus-card h3 {
+      font-size: 1.25rem;
+      color: #9d174d;
+      margin-bottom: 4px;
+    }
+
+    .bonus-card p {
+      font-size: 0.92rem;
+      color: #475569;
+      margin-bottom: 10px;
+    }
+
+    .bonus-skill-tag {
+      background: #fce7f3;
+      color: #be185d;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 2px solid #f9a8d4;
+    }
+
+    @keyframes badgerShake {
+      0%, 100% { transform: translate(-50%, -50%) rotate(0deg) scale(1); }
+      25% { transform: translate(-52%, -48%) rotate(-10deg) scale(1.12); }
+      50% { transform: translate(-48%, -52%) rotate(10deg) scale(1.15); }
+      75% { transform: translate(-51%, -49%) rotate(-8deg) scale(1.1); }
+    }
+
+    @keyframes badgerFlip {
+      0% { transform: translate(-50%, -50%) rotate(0deg) scale(1); }
+      50% { transform: translate(-50%, -85%) rotate(180deg) scale(1.3); }
+      100% { transform: translate(-50%, -50%) rotate(360deg) scale(1); }
+    }
+
+    @keyframes pipSillyDance {
+      0%, 100% { transform: translate(-50%, -50%) rotate(-8deg) scale(1, 1); }
+      25% { transform: translate(-50%, -58%) rotate(8deg) scale(1.1, 0.92); }
+      50% { transform: translate(-50%, -50%) rotate(-10deg) scale(0.94, 1.1); }
+      75% { transform: translate(-50%, -58%) rotate(10deg) scale(1.08, 0.95); }
+    }
+
+    .pip-dancing {
+      animation: pipSillyDance 0.55s ease-in-out infinite !important;
+    }
+
+    .worm-hole {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #3f2e21 40%, #78350f 85%, #166534 100%);
+      border: 5px solid #15803d;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 10px 16px rgba(0,0,0,0.5), 0 6px 10px rgba(0,0,0,0.2);
+      cursor: pointer;
+    }
+
+    .worm-character {
+      font-size: 3.1rem;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+      line-height: 1;
+    }
+
+    .worm-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-top: 4px;
+      color: white;
+    }
+
+    .costume-slot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 3px dashed #ec4899;
+      background: rgba(252, 231, 243, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #be185d;
+      text-align: center;
+      pointer-events: none;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .costume-slot.filled {
+      border: 3px solid #16a34a;
+      background: #dcfce7;
+      font-size: 2.4rem;
+    }
+
+    /* ==========================================================================
+       9. CUSTOM MOUSE STUDIO (BONUS 3)
+       ========================================================================== */
+    .studio-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 1fr;
+      gap: 12px;
+      width: 100%;
+      height: 100%;
+      padding: 12px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 768px) {
+      .studio-layout {
+        grid-template-columns: 1fr;
+        overflow-y: auto;
+      }
+    }
+
+    .studio-panel {
+      background: rgba(255, 255, 255, 0.92);
+      border: 4px solid #ec4899;
+      border-radius: 24px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
+    }
+
+    .studio-panel h4 {
+      font-size: 1rem;
+      color: #9d174d;
+      text-align: center;
+      border-bottom: 2px dashed #fbcfe8;
+      padding-bottom: 4px;
+    }
+
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .fur-swatch {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 3px solid #334155;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+
+    .fur-swatch:hover, .fur-swatch.active {
+      transform: scale(1.18);
+      border-color: #ec4899;
+      box-shadow: 0 0 0 3px #fbcfe8;
+    }
+
+    .outfit-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .outfit-btn {
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 6px 8px;
+      border-radius: 14px;
+      border: 3px solid #f9a8d4;
+      background: #fdf2f8;
+      color: #831843;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: transform 0.12s, background 0.15s;
+    }
+
+    .outfit-btn:hover, .outfit-btn.active {
+      background: #fbcfe8;
+      border-color: #db2777;
+      transform: scale(1.04);
+    }
+
+    .studio-center {
+      position: relative;
+      background: radial-gradient(circle at 50% 45%, #fefce8 0%, #dcfce7 100%);
+      border: 5px solid #22c55e;
+      border-radius: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px;
+      overflow: hidden;
+    }
+
+    .acc-tray {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .acc-chip {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: #fef9c3;
+      border: 3px solid #eab308;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+
+    .acc-chip:hover {
+      transform: scale(1.15);
+    }
+
+    .placed-acc {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-size: 2.7rem;
+      cursor: grab;
+      z-index: 20;
+      filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.25));
+      touch-action: none;
+    }
+
+    .placed-acc.dragging {
+      cursor: grabbing;
+      transform: translate(-50%, -50%) scale(1.25);
+      z-index: 35;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Decorative Forest Sky & Hills -->
+  <div class="forest-backdrop">
+    <div class="sun"></div>
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+    <svg class="rolling-hills" viewBox="0 0 1440 400" preserveAspectRatio="none">
+      <path fill="#4ade80" d="M0,120 C320,40 540,210 880,110 C1150,30 1320,130 1440,90 L1440,400 L0,400 Z"></path>
+      <path fill="#22c55e" d="M0,210 C420,290 780,120 1440,230 L1440,400 L0,400 Z"></path>
+    </svg>
+  </div>
+
+  <!-- Top Header with Badge Backpack -->
+  <header>
+    <div class="brand">
+      <svg width="42" height="42" viewBox="0 0 100 100">
+        <circle cx="26" cy="28" r="20" fill="#9ca3af" stroke="#4b5563" stroke-width="4"/>
+        <circle cx="26" cy="28" r="12" fill="#fda4af"/>
+        <circle cx="74" cy="28" r="20" fill="#9ca3af" stroke="#4b5563" stroke-width="4"/>
+        <circle cx="74" cy="28" r="12" fill="#fda4af"/>
+        <ellipse cx="50" cy="58" rx="34" ry="30" fill="#d1d5db" stroke="#4b5563" stroke-width="4"/>
+        <circle cx="38" cy="52" r="5" fill="#111827"/>
+        <circle cx="62" cy="52" r="5" fill="#111827"/>
+        <circle cx="40" cy="50" r="1.8" fill="#ffffff"/>
+        <circle cx="64" cy="50" r="1.8" fill="#ffffff"/>
+        <ellipse cx="50" cy="66" rx="7" ry="5" fill="#fb7185"/>
+        <path d="M43 74 Q50 81 57 74" stroke="#4b5563" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      </svg>
+      <span class="brand-title">Pip's Forest Mouse Lab</span>
+    </div>
+
+    <div class="badge-bar" id="badgeBar" title="Your Forest Badges">
+      <span class="badge-bar-label">🎒 Badges:</span>
+    </div>
+
+    <div class="header-controls">
+      <button class="btn-pill btn-map" id="btnOpenMap" title="Go to Forest Map">🗺️ Trail Map</button>
+      <button class="btn-pill btn-bonus" id="btnOpenBonus" title="Silly Bonus Games for Early Finishers">🎪 Bonus Playzone</button>
+      <button class="btn-pill btn-sound" id="btnToggleVoice" title="Toggle Read-Aloud Voice">🗣️ Voice On</button>
+      <button class="btn-pill btn-sound" id="btnToggleSound" title="Toggle Sound Effects">🔊 SFX On</button>
+      <button class="btn-pill btn-teacher" id="btnTeacher" title="Teacher Options">🍎 Teacher</button>
+    </div>
+  </header>
+
+  <!-- Main Interactive Container -->
+  <main>
+    <!-- 1. WELCOME SCREEN -->
+    <section class="screen active" id="screenWelcome">
+      <div class="welcome-card">
+        <svg width="120" height="120" viewBox="0 0 100 100" style="margin: 0 auto;">
+          <circle cx="24" cy="26" r="20" fill="#9ca3af" stroke="#4b5563" stroke-width="4"/>
+          <circle cx="24" cy="26" r="12" fill="#fda4af"/>
+          <circle cx="76" cy="26" r="20" fill="#9ca3af" stroke="#4b5563" stroke-width="4"/>
+          <circle cx="76" cy="26" r="12" fill="#fda4af"/>
+          <ellipse cx="50" cy="58" rx="34" ry="30" fill="#d1d5db" stroke="#4b5563" stroke-width="4"/>
+          <circle cx="38" cy="52" r="5" fill="#111827"/>
+          <circle cx="62" cy="52" r="5" fill="#111827"/>
+          <circle cx="40" cy="50" r="2" fill="#ffffff"/>
+          <circle cx="64" cy="50" r="2" fill="#ffffff"/>
+          <ellipse cx="50" cy="66" rx="7" ry="5" fill="#fb7185"/>
+          <path d="M42 74 Q50 82 58 74" stroke="#4b5563" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <line x1="16" y1="62" x2="32" y2="65" stroke="#4b5563" stroke-width="2.5"/>
+          <line x1="16" y1="70" x2="32" y2="69" stroke="#4b5563" stroke-width="2.5"/>
+          <line x1="84" y1="62" x2="68" y2="65" stroke="#4b5563" stroke-width="2.5"/>
+          <line x1="84" y1="70" x2="68" y2="69" stroke="#4b5563" stroke-width="2.5"/>
+        </svg>
+        <h1>Welcome to Pip's Forest!</h1>
+        <p>Help Pip the Mouse explore 10 forest trails! Practice moving, clicking, right-clicking, and dragging to fill your Badge Backpack!</p>
+        <button class="btn-huge" id="btnStartAdventure">🌲 Start Adventure! 🐭</button>
+      </div>
+    </section>
+
+    <!-- 2. FOREST MISSION MAP SCREEN -->
+    <section class="screen" id="screenMap">
+      <div class="map-container">
+        <div class="map-header">
+          <h2>🗺️ Forest Trail Map — Click Your Next Stop!</h2>
+          <span id="mapProgressText" style="font-weight:700; color:#15803d; font-size:1.1rem;">0 / 10 Badges Earned</span>
+        </div>
+        <div class="map-board" id="mapBoard">
+          <svg class="map-svg" viewBox="0 0 1000 500" preserveAspectRatio="none">
+            <circle cx="840" cy="390" r="65" fill="#38bdf8" opacity="0.65"/>
+            <text x="50" y="95" font-size="48">🌲</text>
+            <text x="270" y="75" font-size="44">🌳</text>
+            <text x="520" y="85" font-size="48">🌲</text>
+            <text x="890" y="90" font-size="46">🌳</text>
+            <text x="80" y="445" font-size="46">🌲</text>
+            <text x="450" y="455" font-size="44">🍄</text>
+            <text x="670" y="440" font-size="46">🌲</text>
+            <path d="M 100 370 Q 170 210, 230 180 T 370 340 T 500 170 T 640 340 T 780 180 T 900 310"
+                  fill="none" stroke="#b45309" stroke-width="26" stroke-linecap="round"/>
+            <path d="M 100 370 Q 170 210, 230 180 T 370 340 T 500 170 T 640 340 T 780 180 T 900 310"
+                  fill="none" stroke="#fde68a" stroke-width="6" stroke-dasharray="14 14" stroke-linecap="round"/>
+          </svg>
+
+          <div class="pip-map-marker" id="pipMapMarker">
+            <svg viewBox="0 0 100 100" width="60" height="60">
+              <circle cx="24" cy="26" r="20" fill="#9ca3af" stroke="#4b5563" stroke-width="4"/>
+              <circle cx="24" cy="26" r="12" fill="#fda4af"/>
+              <circle cx="76" cy="26" r="20" fill="#9ca3af" stroke="#4b5563" stroke-width="4"/>
+              <circle cx="76" cy="26" r="12" fill="#fda4af"/>
+              <ellipse cx="50" cy="58" rx="34" ry="30" fill="#d1d5db" stroke="#4b5563" stroke-width="4"/>
+              <circle cx="38" cy="52" r="5" fill="#111827"/>
+              <circle cx="62" cy="52" r="5" fill="#111827"/>
+              <ellipse cx="50" cy="66" rx="7" ry="5" fill="#fb7185"/>
+              <path d="M42 74 Q50 82 58 74" stroke="#4b5563" stroke-width="4" fill="none" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ACTIVE MISSION ARENA -->
+    <section class="screen" id="screenMission">
+      <div class="mission-wrapper">
+        <div class="instruction-bar">
+          <div class="pip-guide-box">
+            <svg class="pip-avatar" viewBox="0 0 100 100">
+              <circle cx="24" cy="26" r="20" fill="#9ca3af" stroke="#4b5563" stroke-width="4"/>
+              <circle cx="24" cy="26" r="12" fill="#fda4af"/>
+              <circle cx="76" cy="26" r="20" fill="#9ca3af" stroke="#4b5563" stroke-width="4"/>
+              <circle cx="76" cy="26" r="12" fill="#fda4af"/>
+              <ellipse cx="50" cy="58" rx="34" ry="30" fill="#d1d5db" stroke="#4b5563" stroke-width="4"/>
+              <circle cx="38" cy="52" r="5" fill="#111827"/>
+              <circle cx="62" cy="52" r="5" fill="#111827"/>
+              <circle cx="40" cy="50" r="2" fill="#ffffff"/>
+              <circle cx="64" cy="50" r="2" fill="#ffffff"/>
+              <ellipse cx="50" cy="66" rx="7" ry="5" fill="#fb7185"/>
+              <path d="M42 74 Q50 82 58 74" stroke="#4b5563" stroke-width="4" fill="none" stroke-linecap="round"/>
+            </svg>
+            <div class="instruction-text">
+              <h3 id="missionTitle">Mission 1: Fireflies</h3>
+              <p id="missionPrompt">Move your mouse over the fireflies to light them up!</p>
+              <div class="cue-pill" id="visualCuePill">
+                <span class="cue-hand" id="visualCueHand">👆</span>
+                <span id="visualCueText">Move your mouse over the glowing bugs!</span>
+              </div>
+            </div>
+            <button class="btn-pill btn-sound" id="btnRepeatVoice" title="Hear Pip Read the Directions Again" style="padding:10px 14px; font-size:1rem;">🔊 Listen</button>
+            <button class="btn-pill btn-map" id="btnSqueakPip" title="Squeak Pip!" style="padding:8px 12px;">🐭 Squeak!</button>
+          </div>
+
+          <div class="mouse-helper-card">
+            <svg class="mouse-diagram" id="mouseDiagram" viewBox="0 0 60 84">
+              <rect x="6" y="4" width="48" height="76" rx="24" fill="#f8fafc" stroke="#334155" stroke-width="4"/>
+              <path id="mouseLeftBtn" d="M8 28 C8 14, 18 6, 30 6 L30 36 L8 36 Z" fill="#e2e8f0" stroke="#334155" stroke-width="3"/>
+              <path id="mouseRightBtn" d="M30 6 C42 6, 52 14, 52 28 L52 36 L30 36 Z" fill="#e2e8f0" stroke="#334155" stroke-width="3"/>
+              <rect x="27" y="14" width="6" height="14" rx="3" fill="#64748b"/>
+            </svg>
+            <div class="skill-badge-text" id="skillLabel">Move<br>Mouse</div>
+          </div>
+
+          <div class="progress-pill" id="missionCounter">0 / 6</div>
+        </div>
+
+        <div class="game-stage" id="gameStage"></div>
+      </div>
+    </section>
+
+    <!-- 4. EARLY FINISHERS BONUS PLAYZONE HUB -->
+    <section class="screen" id="screenBonusHub">
+      <div class="bonus-hub-card">
+        <div class="map-header">
+          <h2>🎪 Early Finishers Silly Playzone!</h2>
+          <button class="btn-pill btn-map" id="btnBackFromBonus">🗺️ Back to Trail Map</button>
+        </div>
+        <p style="color:#831843; font-weight:600; font-size:1.05rem;">
+          Finished your forest trail? Complete these 4 silly mouse challenges to win Bonus Trophies!
+        </p>
+        <div class="bonus-grid">
+          <div class="bonus-card" data-bonus="1">
+            <div class="bonus-card-emoji">🧺🧀</div>
+            <h3>Pip's Silly Sky Catch!</h3>
+            <p>Slide your mouse left and right to catch as many yummy treats as you can — dodge the stinky socks & boots!</p>
+            <span class="bonus-skill-tag">🖱️ Endless Catch + Dodge!</span>
+          </div>
+          <div class="bonus-card" data-bonus="2">
+            <div class="bonus-card-emoji">🧀😮</div>
+            <h3>Feed Hungry Pip!</h3>
+            <p>Left-click ONLY the YELLOW cheese wheels to feed Pip 8 times — don't click the stinky socks!</p>
+            <span class="bonus-skill-tag">👈 Goal: 8 Cheeses (No Socks!)</span>
+          </div>
+          <div class="bonus-card" data-bonus="3">
+            <div class="bonus-card-emoji">🎨🐭</div>
+            <h3>Custom Mouse Studio</h3>
+            <p>Color your big mouse, pick boy & girl outfits, and drag hats, bows & glasses anywhere!</p>
+            <span class="bonus-skill-tag">🎨 Click + Drag & Drop</span>
+          </div>
+          <div class="bonus-card" data-bonus="4">
+            <div class="bonus-card-emoji">🪱🎉</div>
+            <h3>Color-Code Giggle Worms</h3>
+            <p>Left-click 5 PINK worms and Right-click 5 BLUE worms to fill the party meter!</p>
+            <span class="bonus-skill-tag">👈 Goal: 10 Sorted Clicks 👉</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BADGE CELEBRATION MODAL -->
+  <div class="modal-overlay" id="celebrateModal">
+    <div class="celebrate-card">
+      <div style="font-size:1.3rem; font-weight:700; color:#d97706;">⭐ GREAT JOB! ⭐</div>
+      <div class="earned-badge-big" id="modalBadgeIcon">✨</div>
+      <h2 id="modalBadgeTitle">Firefly Friend Badge!</h2>
+      <p id="modalBadgeMsg">You helped Pip light up the forest!</p>
+      <button class="btn-huge" id="btnNextMission">Next Trail ➡️</button>
+    </div>
+  </div>
+
+  <!-- TEACHER OPTIONS MODAL -->
+  <div class="modal-overlay" id="teacherModal">
+    <div class="teacher-panel">
+      <h2 style="color:#15803d; margin-bottom:6px;">🍎 Teacher Controls</h2>
+      <p style="font-size:0.95rem; color:#475569;">Manage student progress or unlock missions for classroom demonstration.</p>
+      <div class="teacher-actions">
+        <button class="btn-pill btn-map" id="btnUnlockAll" style="justify-content:center; padding:12px;">🔓 Unlock All 10 Missions</button>
+        <button class="btn-pill" id="btnResetProgress" style="justify-content:center; padding:12px; background:#fb7185; color:white;">🔄 Reset Student Progress</button>
+        <button class="btn-pill btn-bonus" id="btnOpenBonusFromTeacher" style="justify-content:center; padding:12px;">🎪 Open Early Finishers Playzone</button>
+        <button class="btn-pill" id="btnCloseTeacher" style="justify-content:center; padding:10px; background:#e2e8f0; color:#1e293b;">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. MISSION DEFINITIONS (10 KINDERGARTEN MOUSE ACTIVITIES)
+       ========================================================================== */
+    const MISSIONS = [
+      {
+        id: 1,
+        shortName: "Fireflies",
+        title: "Mission 1: Light the Dark Trail",
+        prompt: "Move your mouse over all 6 sleepy fireflies so Pip can see the forest path!",
+        cueHand: "🖱️",
+        cueText: "Slide your mouse over each dark bug to light the trail!",
+        skill: "Move\nMouse",
+        skillType: "move",
+        badgeIcon: "✨",
+        badgeName: "Firefly Finder",
+        goal: 6,
+        mapPos: { x: 10, y: 74 }
+      },
+      {
+        id: 2,
+        shortName: "Count Berries",
+        title: "Mission 2: Count 8 Red Berries",
+        prompt: "Left-click ONLY the 8 red berries for Pip's pie — leave the green unripe berries on the bush!",
+        cueHand: "👈",
+        cueText: "Left-click ONLY ripe RED berries! Skip the green ones!",
+        skill: "Left\nClick",
+        skillType: "left",
+        badgeIcon: "🍓",
+        badgeName: "Berry Counter",
+        goal: 8,
+        mapPos: { x: 20, y: 42 }
+      },
+      {
+        id: 3,
+        shortName: "Stepping Stones",
+        title: "Mission 3: Stepping Stones",
+        prompt: "Move your mouse along the stone path from Pip to the golden acorn!",
+        cueHand: "🐾",
+        cueText: "Touch Pip first, then stay on the yellow path!",
+        skill: "Follow\nPath",
+        skillType: "path",
+        badgeIcon: "🐾",
+        badgeName: "Path Explorer",
+        goal: 1,
+        mapPos: { x: 30, y: 66 }
+      },
+      {
+        id: 4,
+        shortName: "Acorn Harvest",
+        title: "Mission 4: Winter Acorn Pantry",
+        prompt: "Drag all 5 acorns into Pip's hollow tree pantry so he has food for winter!",
+        cueHand: "✊",
+        cueText: "Hold the left button down, slide to the trunk, and let go!",
+        skill: "Drag &\nDrop",
+        skillType: "drag",
+        badgeIcon: "🌰",
+        badgeName: "Acorn Gatherer",
+        goal: 5,
+        mapPos: { x: 40, y: 36 }
+      },
+      {
+        id: 5,
+        shortName: "Mushrooms",
+        title: "Mission 5: Magic Flower Garden",
+        prompt: "Right-click all 5 spotted mushrooms to bloom flowers for the hungry bees!",
+        cueHand: "👉",
+        cueText: "Tap the ORANGE right mouse button on each mushroom!",
+        skill: "Right\nClick",
+        skillType: "right",
+        badgeIcon: "🌸",
+        badgeName: "Flower Wizard",
+        goal: 5,
+        mapPos: { x: 50, y: 68 }
+      },
+      {
+        id: 6,
+        shortName: "Water Garden",
+        title: "Mission 6: Water the Thirsty Seeds",
+        prompt: "Left-click 7 floating raindrops to water the dry forest garden!",
+        cueHand: "👈",
+        cueText: "Click 7 raindrops to grow all the garden flowers!",
+        skill: "Left\nClick",
+        skillType: "left",
+        badgeIcon: "🌻",
+        badgeName: "Garden Waterer",
+        goal: 7,
+        mapPos: { x: 60, y: 36 }
+      },
+      {
+        id: 7,
+        shortName: "Forest Cleanup",
+        title: "Mission 7: Forest Recycling Sort",
+        prompt: "Drag pinecones to the Brown Basket and leaves to the Green Basket!",
+        cueHand: "✊",
+        cueText: "Match pinecones to Brown and leaves to Green!",
+        skill: "Drag &\nSort",
+        skillType: "drag",
+        badgeIcon: "🧺",
+        badgeName: "Forest Helper",
+        goal: 6,
+        mapPos: { x: 70, y: 68 }
+      },
+      {
+        id: 8,
+        shortName: "Log Bridge",
+        title: "Mission 8: Log Bridge Crossing",
+        prompt: "Keep your mouse on the wooden log bridge to cross the river safely!",
+        cueHand: "🌉",
+        cueText: "Touch Pip first and stay on the wooden bridge!",
+        skill: "Follow\nBridge",
+        skillType: "path",
+        badgeIcon: "🌉",
+        badgeName: "Bridge Crosser",
+        goal: 1,
+        mapPos: { x: 79, y: 38 }
+      },
+      {
+        id: 9,
+        shortName: "Treasure Chests",
+        title: "Mission 9: Two-Step Locks",
+        prompt: "First RIGHT-click a chest to unlock it, then LEFT-click to collect the gem!",
+        cueHand: "👉➕👈",
+        cueText: "Step 1: Right-click to unlock. Step 2: Left-click to open!",
+        skill: "Right +\nLeft Click",
+        skillType: "both",
+        badgeIcon: "💎",
+        badgeName: "Treasure Finder",
+        goal: 4,
+        mapPos: { x: 87, y: 68 }
+      },
+      {
+        id: 10,
+        shortName: "Picnic Party",
+        title: "Mission 10: Set the Picnic Table!",
+        prompt: "Drag each picnic item onto its matching spot on Pip's red picnic blanket!",
+        cueHand: "✊",
+        cueText: "Match Cheese, Apple, Berry, and Cupcake to their spots!",
+        skill: "Grand\nMatch!",
+        skillType: "drag",
+        badgeIcon: "👑",
+        badgeName: "Forest Hero",
+        goal: 4,
+        mapPos: { x: 92, y: 42 }
+      }
+    ];
+
+    /* ==========================================================================
+       2. APPLICATION STATE & LOCALSTORAGE PERSISTENCE
+       ========================================================================== */
+    const STORAGE_KEY = 'pip_mouse_lab_progress_v1';
+    let state = {
+      completed: [],
+      soundEnabled: true,
+      voiceEnabled: true,
+      unlockedAll: false,
+      currentMissionId: 1
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          completed: state.completed,
+          soundEnabled: state.soundEnabled,
+          voiceEnabled: state.voiceEnabled,
+          unlockedAll: state.unlockedAll
+        }));
+      } catch (e) {}
+    }
+
+    /* ==========================================================================
+       3. KINDERGARTEN READ-ALOUD (WARM NATURAL VOICE) & PLAYFUL SOUND EFFECTS
+       ========================================================================== */
+    let audioCtx = null;
+    let preferredVoice = null;
+    let lastSpokenPrompt = "";
+
+    function pickFriendlyVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices.length) return null;
+
+      const priorities = [
+        v => /natural|neural|online/i.test(v.name) && /en/i.test(v.lang),
+        v => /google us english|samantha|ava|allison|victoria|karen|moira|aria|jenny/i.test(v.name),
+        v => /female|woman/i.test(v.name) && /en/i.test(v.lang),
+        v => /en-US|en-GB/i.test(v.lang)
+      ];
+
+      for (const test of priorities) {
+        const match = voices.find(test);
+        if (match) return match;
+      }
+      return voices.find(v => /en/i.test(v.lang)) || voices[0];
+    }
+
+    if ('speechSynthesis' in window) {
+      preferredVoice = pickFriendlyVoice();
+      window.speechSynthesis.onvoiceschanged = () => {
+        preferredVoice = pickFriendlyVoice();
+      };
+    }
+
+    function speakToKid(text, remember = true) {
+      if (remember) lastSpokenPrompt = text;
+      if (!state.voiceEnabled || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        if (!preferredVoice) preferredVoice = pickFriendlyVoice();
+        if (preferredVoice) utter.voice = preferredVoice;
+        utter.rate = 0.92;
+        utter.pitch = 1.12;
+        utter.volume = 1.0;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, type = 'sine', duration = 0.18, delay = 0, slideTo = null) {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, ctx.currentTime + delay + duration);
+        }
+        gain.gain.setValueAtTime(0.18, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + duration);
+      } catch (e) {}
+    }
+
+    function playPopSound() {
+      playTone(520, 'sine', 0.14, 0, 780);
+    }
+
+    function playMouseSqueak() {
+      playTone(950, 'sine', 0.11, 0, 1450);
+      playTone(1100, 'sine', 0.12, 0.12, 1650);
+    }
+
+    function playUnlockSound() {
+      playTone(440, 'triangle', 0.15, 0, 660);
+      playTone(660, 'triangle', 0.18, 0.12, 880);
+    }
+
+    function playOopsSound() {
+      playTone(260, 'sawtooth', 0.22, 0, 160);
+    }
+
+    function playBoingSound() {
+      playTone(220, 'sine', 0.28, 0, 620);
+      playTone(440, 'triangle', 0.18, 0.12, 320);
+    }
+
+    function playSillyBurp() {
+      playTone(150, 'sawtooth', 0.25, 0, 95);
+      playTone(120, 'square', 0.22, 0.14, 80);
+    }
+
+    function playFanfare() {
+      playTone(523.25, 'triangle', 0.18, 0.00);
+      playTone(659.25, 'triangle', 0.18, 0.14);
+      playTone(783.99, 'triangle', 0.18, 0.28);
+      playTone(1046.5, 'triangle', 0.38, 0.42);
+    }
+
+    /* ==========================================================================
+       4. UI RENDERING (BADGE BAR & FOREST MISSION MAP)
+       ========================================================================== */
+    const badgeBarEl = document.getElementById('badgeBar');
+    const mapBoardEl = document.getElementById('mapBoard');
+    const gameStageEl = document.getElementById('gameStage');
+    let activeCleanup = null;
+
+    function renderBadgeBar() {
+      badgeBarEl.innerHTML = '<span class="badge-bar-label">🎒 Badges:</span>';
+      MISSIONS.forEach(m => {
+        const earned = state.completed.includes(m.id);
+        const slot = document.createElement('div');
+        slot.className = `badge-slot ${earned ? 'earned' : 'locked'}`;
+        slot.title = earned ? `${m.badgeName} (Earned!)` : `Mission ${m.id}: ${m.badgeName}`;
+        slot.textContent = m.badgeIcon;
+        badgeBarEl.appendChild(slot);
+      });
+    }
+
+    function showScreen(screenId) {
+      if (activeCleanup) {
+        activeCleanup();
+        activeCleanup = null;
+      }
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+    }
+
+    function getHighestUnlockedId() {
+      if (state.unlockedAll) return 10;
+      for (let i = 1; i <= 10; i++) {
+        if (!state.completed.includes(i)) return i;
+      }
+      return 10;
+    }
+
+    function renderMissionMap() {
+      mapBoardEl.querySelectorAll('.map-node').forEach(n => n.remove());
+      const nextId = getHighestUnlockedId();
+
+      document.getElementById('mapProgressText').textContent = `${state.completed.length} / 10 Badges Earned`;
+
+      MISSIONS.forEach(m => {
+        const isCompleted = state.completed.includes(m.id);
+        const isUnlocked = state.unlockedAll || isCompleted || m.id <= nextId;
+        const isCurrent = !isCompleted && m.id === nextId;
+
+        const node = document.createElement('button');
+        node.className = `map-node ${isCompleted ? 'completed' : isCurrent ? 'current' : 'locked'}`;
+        node.style.left = `${m.mapPos.x}%`;
+        node.style.top = `${m.mapPos.y}%`;
+        node.innerHTML = `
+          <span class="node-num">#${m.id}</span>
+          <span class="node-icon">${isUnlocked ? m.badgeIcon : '🔒'}</span>
+          <span class="node-label">${m.shortName}</span>
+        `;
+
+        node.addEventListener('click', () => {
+          if (!isUnlocked) {
+            playOopsSound();
+            speakToKid("Let's finish the glowing trail stop first!", false);
+            return;
+          }
+          playPopSound();
+          startMission(m.id);
+        });
+
+        mapBoardEl.appendChild(node);
+      });
+
+      const pipTarget = MISSIONS.find(m => m.id === nextId) || MISSIONS[0];
+      const pipMarker = document.getElementById('pipMapMarker');
+      pipMarker.style.left = `${pipTarget.mapPos.x}%`;
+      pipMarker.style.top = `${pipTarget.mapPos.y}%`;
+    }
+
+    /* ==========================================================================
+       5. VISUAL MOUSE HELPER & FLOATING POPUPS
+       ========================================================================== */
+    function updateMouseHelper(skillType, skillLabel) {
+      document.getElementById('skillLabel').textContent = skillLabel;
+      const leftBtn = document.getElementById('mouseLeftBtn');
+      const rightBtn = document.getElementById('mouseRightBtn');
+      leftBtn.setAttribute('fill', '#e2e8f0');
+      rightBtn.setAttribute('fill', '#e2e8f0');
+
+      if (skillType === 'left' || skillType === 'drag' || skillType === 'both') {
+        leftBtn.setAttribute('fill', '#22c55e');
+      }
+      if (skillType === 'right' || skillType === 'both') {
+        rightBtn.setAttribute('fill', '#f97316');
+      }
+    }
+
+    function spawnFeedback(xPercent, yPercent, text) {
+      const el = document.createElement('div');
+      el.className = 'pop-feedback';
+      el.style.left = `${xPercent}%`;
+      el.style.top = `${yPercent}%`;
+      el.textContent = text;
+      gameStageEl.appendChild(el);
+      setTimeout(() => el.remove(), 920);
+    }
+
+    /* ==========================================================================
+       6. MISSION LAUNCHER & 10 INTERACTIVE FOREST MISSIONS
+       ========================================================================== */
+    function startMission(missionId) {
+      const mission = MISSIONS.find(m => m.id === missionId);
+      if (!mission) return;
+      state.currentMissionId = missionId;
+
+      showScreen('screenMission');
+      gameStageEl.innerHTML = '';
+
+      document.getElementById('missionTitle').textContent = mission.title;
+      document.getElementById('missionPrompt').textContent = mission.prompt;
+      document.getElementById('visualCueHand').textContent = mission.cueHand;
+      document.getElementById('visualCueText').textContent = mission.cueText;
+      updateMouseHelper(mission.skillType, mission.skill);
+
+      let progress = 0;
+      const counterEl = document.getElementById('missionCounter');
+      const updateProgress = (newVal) => {
+        progress = Math.min(mission.goal, newVal);
+        counterEl.textContent = `${progress} / ${mission.goal}`;
+        if (progress >= mission.goal) {
+          setTimeout(() => completeMission(mission), 420);
+        }
+      };
+      counterEl.textContent = `0 / ${mission.goal}`;
+
+      speakToKid(`${mission.title}. ${mission.prompt}`, true);
+
+      switch (mission.id) {
+        case 1: buildMission1Fireflies(updateProgress); break;
+        case 2: buildMission2Berries(updateProgress); break;
+        case 3: buildMission3SteppingStones(updateProgress); break;
+        case 4: buildMission4AcornDrag(updateProgress); break;
+        case 5: buildMission5RightClickMushrooms(updateProgress); break;
+        case 6: buildMission6WaterGarden(updateProgress); break;
+        case 7: buildMission7ForestSort(updateProgress); break;
+        case 8: buildMission8LogBridge(updateProgress); break;
+        case 9: buildMission9TreasureChests(updateProgress); break;
+        case 10: buildMission10PicnicParty(updateProgress); break;
+      }
+    }
+
+    /* --- DRAG HELPER FOR TOUCH + MOUSE --- */
+    function makeDraggable(el, onDropCallback) {
+      let isDragging = false;
+
+      const onDown = (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        isDragging = true;
+        el.classList.add('dragging');
+        playPopSound();
+      };
+
+      const onMove = (e) => {
+        if (!isDragging) return;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const rect = gameStageEl.getBoundingClientRect();
+        const xPct = Math.max(5, Math.min(95, ((clientX - rect.left) / rect.width) * 100));
+        const yPct = Math.max(8, Math.min(92, ((clientY - rect.top) / rect.height) * 100));
+        el.style.left = `${xPct}%`;
+        el.style.top = `${yPct}%`;
+      };
+
+      const onUp = () => {
+        if (!isDragging) return;
+        isDragging = false;
+        el.classList.remove('dragging');
+        if (onDropCallback) onDropCallback(el);
+      };
+
+      el.addEventListener('mousedown', onDown);
+      el.addEventListener('touchstart', onDown, { passive: true });
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('touchmove', onMove, { passive: true });
+      window.addEventListener('mouseup', onUp);
+      window.addEventListener('touchend', onUp);
+    }
+
+    /* --- MISSION 1: MOVE MOUSE OVER 6 FIREFLIES --- */
+    function buildMission1Fireflies(updateProgress) {
+      gameStageEl.style.background = 'radial-gradient(circle at 50% 35%, #1e3a8a 0%, #0f172a 85%)';
+      const coords = [
+        { x: 18, y: 30 }, { x: 48, y: 24 }, { x: 80, y: 32 },
+        { x: 24, y: 70 }, { x: 54, y: 66 }, { x: 82, y: 72 }
+      ];
+      let litCount = 0;
+
+      coords.forEach(pt => {
+        const bug = document.createElement('div');
+        bug.className = 'game-item firefly';
+        bug.style.left = `${pt.x}%`;
+        bug.style.top = `${pt.y}%`;
+        bug.textContent = '🪲';
+
+        const lightUp = () => {
+          if (bug.classList.contains('lit')) return;
+          bug.classList.add('lit');
+          bug.textContent = '✨';
+          litCount++;
+          playPopSound();
+          spawnFeedback(pt.x, pt.y - 10, 'Glow! ✨');
+          updateProgress(litCount);
+        };
+
+        bug.addEventListener('mouseenter', lightUp);
+        bug.addEventListener('touchstart', lightUp, { passive: true });
+        gameStageEl.appendChild(bug);
+      });
+
+      activeCleanup = () => {
+        gameStageEl.style.background = '';
+      };
+    }
+
+    /* --- MISSION 2: LEFT CLICK ONLY 8 RIPE RED BERRIES --- */
+    function buildMission2Berries(updateProgress) {
+      const bush = document.createElement('div');
+      bush.style.cssText = `
+        position:absolute; left:50%; top:46%; transform:translate(-50%,-50%);
+        width:72%; height:66%; background:radial-gradient(circle, #15803d 0%, #14532d 100%);
+        border-radius:50%; border:6px solid #166534; box-shadow:0 12px 24px rgba(0,0,0,0.25);
+      `;
+      gameStageEl.appendChild(bush);
+
+      const basket = document.createElement('div');
+      basket.style.cssText = `
+        position:absolute; left:50%; top:88%; transform:translate(-50%,-50%);
+        font-size:3.5rem; z-index:8;
+      `;
+      basket.textContent = '🧺';
+      gameStageEl.appendChild(basket);
+
+      const ripeSpots = [
+        { x: 28, y: 33 }, { x: 42, y: 26 }, { x: 58, y: 30 }, { x: 72, y: 38 },
+        { x: 26, y: 55 }, { x: 41, y: 52 }, { x: 57, y: 56 }, { x: 70, y: 57 }
+      ];
+      const unripeSpots = [
+        { x: 35, y: 42 }, { x: 50, y: 40 }, { x: 64, y: 46 }
+      ];
+      let count = 0;
+
+      ripeSpots.forEach(pt => {
+        const b = document.createElement('div');
+        b.className = 'game-item berry';
+        b.style.left = `${pt.x}%`;
+        b.style.top = `${pt.y}%`;
+        b.textContent = '🍓';
+
+        b.addEventListener('click', (e) => {
+          if (e.button !== 0 || b.classList.contains('picked')) return;
+          b.classList.add('picked');
+          count++;
+          playPopSound();
+          spawnFeedback(pt.x, pt.y - 6, `#${count} 🍓`);
+          updateProgress(count);
+        });
+        gameStageEl.appendChild(b);
+      });
+
+      unripeSpots.forEach(pt => {
+        const g = document.createElement('div');
+        g.className = 'game-item berry';
+        g.style.left = `${pt.x}%`;
+        g.style.top = `${pt.y}%`;
+        g.textContent = '🍏';
+
+        g.addEventListener('click', (e) => {
+          if (e.button !== 0) return;
+          playOopsSound();
+          spawnFeedback(pt.x, pt.y - 8, 'Still green! Pick RED 🍓');
+        });
+        gameStageEl.appendChild(g);
+      });
+    }
+
+    /* --- HELPER FOR PATH FOLLOWING MISSIONS (3 & 8) --- */
+    function buildPathFollowerMission({ points, pathColor, borderColor, startEmoji, goalEmoji, onComplete }) {
+      const canvas = document.createElement('canvas');
+      canvas.id = 'pathCanvas';
+      gameStageEl.appendChild(canvas);
+
+      const ctx = canvas.getContext('2d');
+      let started = false;
+      let finished = false;
+      const hitCheckpoints = new Set();
+
+      const startMarker = document.createElement('div');
+      startMarker.style.cssText = `
+        position:absolute; left:${points[0].x}%; top:${points[0].y}%;
+        transform:translate(-50%,-50%); font-size:3rem; z-index:6; pointer-events:none;
+      `;
+      startMarker.textContent = startEmoji;
+      gameStageEl.appendChild(startMarker);
+
+      const goalMarker = document.createElement('div');
+      goalMarker.style.cssText = `
+        position:absolute; left:${points[points.length - 1].x}%; top:${points[points.length - 1].y}%;
+        transform:translate(-50%,-50%); font-size:3.2rem; z-index:6; pointer-events:none;
+      `;
+      goalMarker.textContent = goalEmoji;
+      gameStageEl.appendChild(goalMarker);
+
+      function draw() {
+        const rect = gameStageEl.getBoundingClientRect();
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        ctx.beginPath();
+        points.forEach((p, idx) => {
+          const px = (p.x / 100) * canvas.width;
+          const py = (p.y / 100) * canvas.height;
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.strokeStyle = borderColor;
+        ctx.lineWidth = 74;
+        ctx.stroke();
+
+        ctx.strokeStyle = started ? '#fef08a' : pathColor;
+        ctx.lineWidth = 58;
+        ctx.stroke();
+
+        points.forEach((p, idx) => {
+          const px = (p.x / 100) * canvas.width;
+          const py = (p.y / 100) * canvas.height;
+          ctx.beginPath();
+          ctx.arc(px, py, 14, 0, Math.PI * 2);
+          ctx.fillStyle = hitCheckpoints.has(idx) ? '#22c55e' : 'rgba(255,255,255,0.65)';
+          ctx.fill();
+        });
+      }
+
+      draw();
+      window.addEventListener('resize', draw);
+
+      const handlePointer = (clientX, clientY) => {
+        if (finished) return;
+        const rect = gameStageEl.getBoundingClientRect();
+        const mx = clientX - rect.left;
+        const my = clientY - rect.top;
+
+        const sx = (points[0].x / 100) * rect.width;
+        const sy = (points[0].y / 100) * rect.height;
+        if (!started && Math.hypot(mx - sx, my - sy) < 52) {
+          started = true;
+          hitCheckpoints.add(0);
+          playPopSound();
+          spawnFeedback(points[0].x, points[0].y - 12, 'Go Pip! 🐾');
+          draw();
+          return;
+        }
+
+        if (!started) return;
+
+        let onTrack = false;
+        for (let i = 0; i < points.length - 1; i++) {
+          const ax = (points[i].x / 100) * rect.width;
+          const ay = (points[i].y / 100) * rect.height;
+          const bx = (points[i + 1].x / 100) * rect.width;
+          const by = (points[i + 1].y / 100) * rect.height;
+          const dist = distToSegment(mx, my, ax, ay, bx, by);
+          if (dist <= 44) {
+            onTrack = true;
+            if (!hitCheckpoints.has(i + 1)) {
+              hitCheckpoints.add(i + 1);
+              playTone(440 + i * 70, 'sine', 0.1);
+            }
+          }
+        }
+
+        if (!onTrack) {
+          started = false;
+          hitCheckpoints.clear();
+          playOopsSound();
+          spawnFeedback((mx / rect.width) * 100, (my / rect.height) * 100, 'Oops! Back to Pip!');
+          draw();
+          return;
+        }
+
+        draw();
+
+        const gx = (points[points.length - 1].x / 100) * rect.width;
+        const gy = (points[points.length - 1].y / 100) * rect.height;
+        if (hitCheckpoints.size >= points.length - 1 && Math.hypot(mx - gx, my - gy) < 55) {
+          finished = true;
+          playUnlockSound();
+          spawnFeedback(points[points.length - 1].x, points[points.length - 1].y - 12, 'Made it! 🎉');
+          onComplete();
+        }
+      };
+
+      const onMouseMove = (e) => handlePointer(e.clientX, e.clientY);
+      const onTouchMove = (e) => {
+        if (e.touches[0]) handlePointer(e.touches[0].clientX, e.touches[0].clientY);
+      };
+
+      gameStageEl.addEventListener('mousemove', onMouseMove);
+      gameStageEl.addEventListener('touchmove', onTouchMove, { passive: true });
+
+      activeCleanup = () => {
+        window.removeEventListener('resize', draw);
+        gameStageEl.removeEventListener('mousemove', onMouseMove);
+        gameStageEl.removeEventListener('touchmove', onTouchMove);
+      };
+    }
+
+    function distToSegment(px, py, x1, y1, x2, y2) {
+      const l2 = (x2 - x1) ** 2 + (y2 - y1) ** 2;
+      if (l2 === 0) return Math.hypot(px - x1, py - y1);
+      let t = ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2;
+      t = Math.max(0, Math.min(1, t));
+      return Math.hypot(px - (x1 + t * (x2 - x1)), py - (y1 + t * (y2 - y1)));
+    }
+
+    /* --- MISSION 3: STEPPING STONES PATH --- */
+    function buildMission3SteppingStones(updateProgress) {
+      buildPathFollowerMission({
+        points: [
+          { x: 14, y: 74 },
+          { x: 30, y: 34 },
+          { x: 52, y: 72 },
+          { x: 72, y: 32 },
+          { x: 86, y: 66 }
+        ],
+        pathColor: '#fde68a',
+        borderColor: '#b45309',
+        startEmoji: '🐭',
+        goalEmoji: '🌰',
+        onComplete: () => updateProgress(1)
+      });
+    }
+
+    /* --- MISSION 4: DRAG 5 ACORNS INTO TREE PANTRY --- */
+    function buildMission4AcornDrag(updateProgress) {
+      const pantry = document.createElement('div');
+      pantry.className = 'drop-zone';
+      pantry.style.cssText = `
+        left:78%; top:52%; width:210px; height:240px;
+        background:radial-gradient(circle, #451a03 35%, #78350f 90%);
+        border:6px dashed #facc15; color:#fef08a; font-size:1.1rem;
+      `;
+      pantry.innerHTML = `<div style="font-size:3.2rem;">🌳</div><div>Pip's Tree Pantry</div>`;
+      gameStageEl.appendChild(pantry);
+
+      const acornCoords = [
+        { x: 18, y: 24 }, { x: 34, y: 36 }, { x: 16, y: 54 },
+        { x: 36, y: 68 }, { x: 20, y: 80 }
+      ];
+      let stored = 0;
+
+      acornCoords.forEach(pt => {
+        const acorn = document.createElement('div');
+        acorn.className = 'game-item draggable-item';
+        acorn.style.left = `${pt.x}%`;
+        acorn.style.top = `${pt.y}%`;
+        acorn.textContent = '🌰';
+
+        makeDraggable(acorn, (el) => {
+          const aRect = el.getBoundingClientRect();
+          const pRect = pantry.getBoundingClientRect();
+          const overlap = !(
+            aRect.right < pRect.left ||
+            aRect.left > pRect.right ||
+            aRect.bottom < pRect.top ||
+            aRect.top > pRect.bottom
+          );
+          if (overlap) {
+            el.remove();
+            stored++;
+            playPopSound();
+            spawnFeedback(78, 42, `Yum! #${stored} 🌰`);
+            updateProgress(stored);
+          }
+        });
+        gameStageEl.appendChild(acorn);
+      });
+    }
+
+    /* --- MISSION 5: RIGHT CLICK 5 MUSHROOMS TO BLOOM FLOWERS --- */
+    function buildMission5RightClickMushrooms(updateProgress) {
+      const spots = [
+        { x: 20, y: 35 }, { x: 38, y: 65 }, { x: 52, y: 30 },
+        { x: 68, y: 66 }, { x: 82, y: 38 }
+      ];
+      let bloomed = 0;
+
+      spots.forEach(pt => {
+        const m = document.createElement('div');
+        m.className = 'game-item mushroom';
+        m.style.left = `${pt.x}%`;
+        m.style.top = `${pt.y}%`;
+        m.textContent = '🍄';
+        let done = false;
+
+        m.addEventListener('mousedown', (e) => {
+          if (done) return;
+          if (e.button === 2) {
+            done = true;
+            m.textContent = '🌸';
+            m.style.transform = 'translate(-50%, -50%) scale(1.25)';
+            bloomed++;
+            playUnlockSound();
+            spawnFeedback(pt.x, pt.y - 10, 'Bloom! 🌸');
+            updateProgress(bloomed);
+          } else if (e.button === 0) {
+            playOopsSound();
+            spawnFeedback(pt.x, pt.y - 10, 'Try Right-Click! 👉');
+          }
+        });
+        gameStageEl.appendChild(m);
+      });
+    }
+
+    /* --- MISSION 6: LEFT CLICK 7 RAINDROPS TO WATER THIRSTY SEEDS --- */
+    function buildMission6WaterGarden(updateProgress) {
+      const gardenRow = document.createElement('div');
+      gardenRow.style.cssText = `
+        position:absolute; left:50%; bottom:14px; transform:translateX(-50%);
+        display:flex; gap:18px; background:rgba(120,53,15,0.85);
+        padding:10px 24px; border-radius:999px; border:4px solid #78350f; z-index:4;
+      `;
+      const seedEls = [];
+      for (let i = 0; i < 7; i++) {
+        const s = document.createElement('span');
+        s.style.fontSize = '2.2rem';
+        s.textContent = '🌱';
+        gardenRow.appendChild(s);
+        seedEls.push(s);
+      }
+      gameStageEl.appendChild(gardenRow);
+
+      const drops = [
+        { x: 16, y: 26 }, { x: 30, y: 52 }, { x: 44, y: 24 },
+        { x: 56, y: 50 }, { x: 70, y: 26 }, { x: 84, y: 48 }, { x: 50, y: 66 }
+      ];
+      let watered = 0;
+
+      drops.forEach((pt, idx) => {
+        const drop = document.createElement('div');
+        drop.className = 'game-item bubble';
+        drop.style.left = `${pt.x}%`;
+        drop.style.top = `${pt.y}%`;
+        drop.style.animationDelay = `${idx * 0.22}s`;
+        drop.textContent = '💧';
+
+        drop.addEventListener('click', (e) => {
+          if (e.button !== 0 || drop.dataset.popped) return;
+          drop.dataset.popped = '1';
+          drop.remove();
+          if (seedEls[watered]) {
+            seedEls[watered].textContent = '🌷';
+          }
+          watered++;
+          playPopSound();
+          spawnFeedback(pt.x, pt.y, `Sprout #${watered}! 🌷`);
+          updateProgress(watered);
+        });
+        gameStageEl.appendChild(drop);
+      });
+    }
+
+    /* --- MISSION 7: DRAG & DROP SORTING (PINECONES VS LEAVES) --- */
+    function buildMission7ForestSort(updateProgress) {
+      const pineconeBasket = document.createElement('div');
+      pineconeBasket.className = 'drop-zone';
+      pineconeBasket.style.cssText = `
+        left:24%; top:76%; width:200px; height:135px;
+        background:#fef3c7; border:5px dashed #b45309; color:#78350f;
+      `;
+      pineconeBasket.innerHTML = `<div style="font-size:2.4rem;">🧺</div><div>Pinecones Only 🌲</div>`;
+      gameStageEl.appendChild(pineconeBasket);
+
+      const leafBasket = document.createElement('div');
+      leafBasket.className = 'drop-zone';
+      leafBasket.style.cssText = `
+        left:76%; top:76%; width:200px; height:135px;
+        background:#dcfce7; border:5px dashed #15803d; color:#14532d;
+      `;
+      leafBasket.innerHTML = `<div style="font-size:2.4rem;">🧺</div><div>Leaves Only 🍃</div>`;
+      gameStageEl.appendChild(leafBasket);
+
+      const items = [
+        { type: 'pine', icon: '🌲', x: 18, y: 26 },
+        { type: 'leaf', icon: '🍃', x: 32, y: 34 },
+        { type: 'pine', icon: '🌲', x: 46, y: 24 },
+        { type: 'leaf', icon: '🍃', x: 58, y: 36 },
+        { type: 'pine', icon: '🌲', x: 70, y: 25 },
+        { type: 'leaf', icon: '🍃', x: 83, y: 33 }
+      ];
+      let sorted = 0;
+
+      items.forEach(obj => {
+        const el = document.createElement('div');
+        el.className = 'game-item draggable-item';
+        el.style.left = `${obj.x}%`;
+        el.style.top = `${obj.y}%`;
+        el.textContent = obj.icon;
+
+        makeDraggable(el, (dragEl) => {
+          const r = dragEl.getBoundingClientRect();
+          const target = obj.type === 'pine' ? pineconeBasket : leafBasket;
+          const wrongTarget = obj.type === 'pine' ? leafBasket : pineconeBasket;
+          const tRect = target.getBoundingClientRect();
+          const wRect = wrongTarget.getBoundingClientRect();
+
+          const inRight = !(r.right < tRect.left || r.left > tRect.right || r.bottom < tRect.top || r.top > tRect.bottom);
+          const inWrong = !(r.right < wRect.left || r.left > wRect.right || r.bottom < wRect.top || r.top > wRect.bottom);
+
+          if (inRight) {
+            dragEl.remove();
+            sorted++;
+            playPopSound();
+            spawnFeedback(obj.type === 'pine' ? 24 : 76, 62, 'Great Sort! ⭐');
+            updateProgress(sorted);
+          } else if (inWrong) {
+            playOopsSound();
+            dragEl.style.left = `${obj.x}%`;
+            dragEl.style.top = `${obj.y}%`;
+            spawnFeedback(50, 48, 'Wrong basket! Try the other one!');
+          }
+        });
+        gameStageEl.appendChild(el);
+      });
+    }
+
+    /* --- MISSION 8: LOG BRIDGE PATH FOLLOWING --- */
+    function buildMission8LogBridge(updateProgress) {
+      const river = document.createElement('div');
+      river.style.cssText = `
+        position:absolute; inset:0;
+        background:linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+        opacity:0.65; pointer-events:none;
+      `;
+      gameStageEl.appendChild(river);
+
+      buildPathFollowerMission({
+        points: [
+          { x: 12, y: 50 },
+          { x: 32, y: 28 },
+          { x: 52, y: 68 },
+          { x: 72, y: 30 },
+          { x: 88, y: 52 }
+        ],
+        pathColor: '#d97706',
+        borderColor: '#78350f',
+        startEmoji: '🐭',
+        goalEmoji: '🧀',
+        onComplete: () => updateProgress(1)
+      });
+    }
+
+    /* --- MISSION 9: TWO-STEP LOCKS (RIGHT CLICK UNLOCK + LEFT CLICK OPEN) --- */
+    function buildMission9TreasureChests(updateProgress) {
+      const spots = [
+        { x: 22, y: 48 }, { x: 41, y: 48 }, { x: 60, y: 48 }, { x: 79, y: 48 }
+      ];
+      let opened = 0;
+
+      spots.forEach(pt => {
+        const card = document.createElement('div');
+        card.className = 'game-item chest-card';
+        card.style.left = `${pt.x}%`;
+        card.style.top = `${pt.y}%`;
+        card.innerHTML = `
+          <div class="chest-emoji">🔒</div>
+          <div class="chest-hint">1. Right-Click</div>
+        `;
+        let stage = 'locked';
+
+        card.addEventListener('mousedown', (e) => {
+          if (stage === 'opened') return;
+
+          if (stage === 'locked') {
+            if (e.button === 2) {
+              stage = 'unlocked';
+              card.classList.add('unlocked');
+              card.innerHTML = `
+                <div class="chest-emoji">🧰</div>
+                <div class="chest-hint">2. Left-Click!</div>
+              `;
+              playUnlockSound();
+              spawnFeedback(pt.x, pt.y - 16, 'Unlocked! 🔓');
+            } else if (e.button === 0) {
+              playOopsSound();
+              spawnFeedback(pt.x, pt.y - 16, 'Right-Click First! 👉');
+            }
+          } else if (stage === 'unlocked') {
+            if (e.button === 0) {
+              stage = 'opened';
+              card.innerHTML = `
+                <div class="chest-emoji">💎</div>
+                <div class="chest-hint">Awesome! ⭐</div>
+              `;
+              opened++;
+              playPopSound();
+              spawnFeedback(pt.x, pt.y - 16, 'Gem! 💎');
+              updateProgress(opened);
+            } else if (e.button === 2) {
+              playOopsSound();
+              spawnFeedback(pt.x, pt.y - 16, 'Now Left-Click! 👈');
+            }
+          }
+        });
+
+        gameStageEl.appendChild(card);
+      });
+    }
+
+    /* --- MISSION 10: GRAND FINALE MATCHING PICNIC TABLE --- */
+    function buildMission10PicnicParty(updateProgress) {
+      const blanket = document.createElement('div');
+      blanket.style.cssText = `
+        position:absolute; left:50%; top:64%; transform:translate(-50%,-50%);
+        width:440px; max-width:90%; height:190px;
+        background:repeating-conic-gradient(#ef4444 0% 25%, #ffffff 0% 50%) 50% / 36px 36px;
+        border:6px solid #b91c1c; border-radius:28px; box-shadow:0 10px 20px rgba(0,0,0,0.25);
+      `;
+      gameStageEl.appendChild(blanket);
+
+      const foods = [
+        { id: 'cheese', icon: '🧀', label: 'Cheese', startX: 18, startY: 22, slotX: 28, slotY: 64 },
+        { id: 'apple', icon: '🍎', label: 'Apple', startX: 39, startY: 22, slotX: 43, slotY: 64 },
+        { id: 'berry', icon: '🍓', label: 'Berry', startX: 61, startY: 22, slotX: 57, slotY: 64 },
+        { id: 'cupcake', icon: '🧁', label: 'Cake', startX: 82, startY: 22, slotX: 72, slotY: 64 }
+      ];
+      let placed = 0;
+
+      foods.forEach(item => {
+        const plate = document.createElement('div');
+        plate.className = 'drop-zone';
+        plate.style.cssText = `
+          left:${item.slotX}%; top:${item.slotY}%; width:82px; height:82px;
+          border-radius:50%; background:rgba(255,255,255,0.92);
+          border:4px dashed #b91c1c; color:#b91c1c; font-size:0.85rem; z-index:5;
+        `;
+        plate.innerHTML = `<div style="opacity:0.45; font-size:2rem;">${item.icon}</div><div>${item.label}</div>`;
+        gameStageEl.appendChild(plate);
+
+        const el = document.createElement('div');
+        el.className = 'game-item draggable-item';
+        el.style.left = `${item.startX}%`;
+        el.style.top = `${item.startY}%`;
+        el.textContent = item.icon;
+
+        makeDraggable(el, (dragEl) => {
+          const r = dragEl.getBoundingClientRect();
+          const pRect = plate.getBoundingClientRect();
+          const onPlate = !(r.right < pRect.left || r.left > pRect.right || r.bottom < pRect.top || r.top > pRect.bottom);
+          if (onPlate) {
+            dragEl.remove();
+            plate.style.border = '4px solid #16a34a';
+            plate.style.background = '#dcfce7';
+            plate.innerHTML = `<div style="font-size:2.6rem;">${item.icon}</div>`;
+            placed++;
+            playPopSound();
+            spawnFeedback(item.slotX, item.slotY - 14, `Matched ${item.label}! 🎉`);
+            updateProgress(placed);
+          } else {
+            playOopsSound();
+            dragEl.style.left = `${item.startX}%`;
+            dragEl.style.top = `${item.startY}%`;
+            spawnFeedback(item.startX, item.startY, `Match the ${item.label} plate!`);
+          }
+        });
+        gameStageEl.appendChild(el);
+      });
+    }
+
+    /* ==========================================================================
+       7. MISSION COMPLETION, BADGE AWARD & CONFETTI
+       ========================================================================== */
+    function completeMission(mission) {
+      if (!state.completed.includes(mission.id)) {
+        state.completed.push(mission.id);
+        saveState();
+      }
+      renderBadgeBar();
+      playFanfare();
+      launchConfetti();
+
+      document.getElementById('modalBadgeIcon').textContent = mission.badgeIcon;
+      document.getElementById('modalBadgeTitle').textContent = `${mission.badgeName} Badge!`;
+
+      const nextBtn = document.getElementById('btnNextMission');
+      if (state.completed.length >= 10) {
+        document.getElementById('modalBadgeMsg').textContent = "YOU DID IT! All 10 Forest Badges earned! Ready for the Silly Playzone?";
+        nextBtn.textContent = "🎪 Go to Bonus Playzone! 🎉";
+        speakToKid(`Amazing job! You earned the ${mission.badgeName} Badge and finished all 10 trails! Let's visit the Bonus Playzone!`, false);
+      } else {
+        document.getElementById('modalBadgeMsg').textContent = `Pip is so proud of you! You earned Badge #${mission.id}!`;
+        nextBtn.textContent = "Next Trail ➡️";
+        speakToKid(`Hooray! You earned the ${mission.badgeName} Badge!`, false);
+      }
+
+      document.getElementById('celebrateModal').classList.add('active');
+    }
+
+    function launchConfetti() {
+      const colors = ['#facc15', '#fb7185', '#38bdf8', '#4ade80', '#c084fc'];
+      for (let i = 0; i < 48; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti-piece';
+        c.style.left = `${Math.random() * 100}vw`;
+        c.style.backgroundColor = colors[i % colors.length];
+        c.style.borderRadius = i % 2 === 0 ? '50%' : '3px';
+        c.style.animationDuration = `${1.8 + Math.random() * 1.6}s`;
+        c.style.animationDelay = `${Math.random() * 0.35}s`;
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 3800);
+      }
+    }
+
+    /* ==========================================================================
+       8. EARLY FINISHERS BONUS PLAYZONE (4 GOAL-DRIVEN CHALLENGES)
+       ========================================================================== */
+    function launchBonusGame(bonusId) {
+      showScreen('screenMission');
+      gameStageEl.innerHTML = '';
+
+      if (bonusId === 1) {
+        // BONUS 1: PIP'S SILLY SKY CATCH! (ENDLESS TREAT CATCHING + DODGE SOCKS/BOOTS)
+        let caught = 0;
+        let basketX = 50;
+
+        document.getElementById('missionTitle').textContent = "Bonus 1: Pip's Silly Sky Catch!";
+        document.getElementById('missionPrompt').textContent = "Slide your mouse left and right to catch as many yummy treats as you want — dodge the stinky socks and boots!";
+        document.getElementById('visualCueHand').textContent = "🖱️";
+        document.getElementById('visualCueText').textContent = "Catch as many treats as you want! Click Done when finished.";
+        updateMouseHelper('move', 'Move\nLeft/Right');
+        document.getElementById('missionCounter').textContent = `0 🧀`;
+        speakToKid("Bonus Challenge 1! Slide your mouse left and right to catch as many yummy treats as you want in Pip's basket, and dodge the stinky socks and muddy boots!", true);
+
+        const doneBtn = document.createElement('button');
+        doneBtn.className = 'btn-pill btn-map';
+        doneBtn.style.cssText = 'position:absolute; top:14px; right:16px; z-index:20; padding:10px 16px; font-size:1rem;';
+        doneBtn.textContent = '🏆 Done Playing!';
+        doneBtn.addEventListener('click', () => {
+          playFanfare();
+          launchConfetti();
+          speakToKid(`Awesome job! You caught ${caught} yummy treats for Pip!`, false);
+          setTimeout(() => showScreen('screenBonusHub'), 2000);
+        });
+        gameStageEl.appendChild(doneBtn);
+
+        const catcher = document.createElement('div');
+        catcher.style.cssText = `
+          position:absolute; left:50%; bottom:12px; transform:translateX(-50%);
+          display:flex; flex-direction:column; align-items:center; pointer-events:none;
+          z-index:10; transition:left 0.04s linear;
+        `;
+        catcher.innerHTML = `
+          <div id="catcherBasket" style="font-size:3.4rem; line-height:1; filter:drop-shadow(0 6px 6px rgba(0,0,0,0.25));">🧺</div>
+          <div id="catcherPip" style="font-size:2.3rem; line-height:1; margin-top:-6px;">🐭😄</div>
+        `;
+        gameStageEl.appendChild(catcher);
+
+        const updateBasketPos = (clientX) => {
+          const rect = gameStageEl.getBoundingClientRect();
+          basketX = Math.max(8, Math.min(92, ((clientX - rect.left) / rect.width) * 100));
+          catcher.style.left = `${basketX}%`;
+        };
+
+        const onMouseMove = (e) => updateBasketPos(e.clientX);
+        const onTouchMove = (e) => {
+          if (e.touches[0]) updateBasketPos(e.touches[0].clientX);
+        };
+        gameStageEl.addEventListener('mousemove', onMouseMove);
+        gameStageEl.addEventListener('touchmove', onTouchMove, { passive: true });
+
+        const treats = ['🧀', '🍓', '🧁', '🍎', '🍪'];
+        const hazards = ['🧦', '🥾', '🍌'];
+        const activeDrops = new Set();
+
+        const spawner = setInterval(() => {
+          const isHazard = Math.random() < 0.34;
+          const emoji = isHazard
+            ? hazards[Math.floor(Math.random() * hazards.length)]
+            : treats[Math.floor(Math.random() * treats.length)];
+
+          const drop = document.createElement('div');
+          const dropX = 10 + Math.random() * 80;
+          let dropY = 8;
+          const speed = 1.15 + Math.random() * 0.55;
+
+          drop.style.cssText = `
+            position:absolute; left:${dropX}%; top:${dropY}%; transform:translate(-50%,-50%);
+            font-size:3rem; pointer-events:none; z-index:7;
+            filter:drop-shadow(0 5px 5px rgba(0,0,0,0.2));
+          `;
+          drop.textContent = emoji;
+          gameStageEl.appendChild(drop);
+
+          const fallTimer = setInterval(() => {
+            dropY += speed;
+            drop.style.top = `${dropY}%`;
+
+            // Check catch collision near Pip's basket (y: 78% - 90%, x within ±9.5%)
+            if (dropY >= 78 && dropY <= 90 && Math.abs(dropX - basketX) <= 9.5) {
+              clearInterval(fallTimer);
+              activeDrops.delete(fallTimer);
+              drop.remove();
+
+              const pipFace = document.getElementById('catcherPip');
+              if (isHazard) {
+                playSillyBurp();
+                if (pipFace) pipFace.textContent = '🐭🤢';
+                spawnFeedback(basketX, 70, `P.U.! Dodged ${emoji}!`);
+                setTimeout(() => { if (pipFace) pipFace.textContent = '🐭😄'; }, 800);
+              } else {
+                caught++;
+                document.getElementById('missionCounter').textContent = `${caught} 🧀`;
+                playPopSound();
+                if (pipFace) pipFace.textContent = '🐭😋';
+                spawnFeedback(basketX, 70, `Yum! #${caught} ${emoji}`);
+                setTimeout(() => { if (pipFace) pipFace.textContent = '🐭😄'; }, 600);
+
+                if (caught % 12 === 0) {
+                  playFanfare();
+                  launchConfetti();
+                  spawnFeedback(50, 42, `🎉 ${caught} Treats! Keep going! 🎉`);
+                }
+              }
+              return;
+            }
+
+            if (dropY > 98) {
+              clearInterval(fallTimer);
+              activeDrops.delete(fallTimer);
+              drop.remove();
+            }
+          }, 30);
+
+          activeDrops.add(fallTimer);
+        }, 950);
+
+        activeCleanup = () => {
+          clearInterval(spawner);
+          activeDrops.forEach(t => clearInterval(t));
+          gameStageEl.removeEventListener('mousemove', onMouseMove);
+          gameStageEl.removeEventListener('touchmove', onTouchMove);
+        };
+      }
+
+      if (bonusId === 2) {
+        // BONUS 2: FEED HUNGRY PIP (GOAL: 8 CHEESES, AVOID SOCKS)
+        const goal = 8;
+        let fed = 0;
+
+        document.getElementById('missionTitle').textContent = "Bonus 2: Feed Hungry Pip!";
+        document.getElementById('missionPrompt').textContent = "Left-click ONLY the YELLOW cheese wheels to feed Pip 8 times — skip the stinky socks!";
+        document.getElementById('visualCueHand').textContent = "👈";
+        document.getElementById('visualCueText').textContent = "Left-click YELLOW cheese! Do NOT click stinky socks!";
+        updateMouseHelper('left', 'Left\nClick');
+        document.getElementById('missionCounter').textContent = `0 / ${goal}`;
+        speakToKid("Bonus Challenge 2! Left-click only the yellow cheese wheels to feed Pip 8 times. Watch out for stinky socks!", true);
+
+        const pipMouth = document.createElement('div');
+        pipMouth.style.cssText = `
+          position:absolute; left:50%; bottom:12px; transform:translateX(-50%);
+          font-size:3.6rem; background:rgba(255,255,255,0.9); padding:6px 22px;
+          border-radius:999px; border:4px solid #eab308; z-index:6;
+        `;
+        pipMouth.textContent = '🐭🍽️';
+        gameStageEl.appendChild(pipMouth);
+
+        const spawner = setInterval(() => {
+          if (fed >= goal) {
+            clearInterval(spawner);
+            return;
+          }
+          const isSock = Math.random() < 0.32;
+          const item = document.createElement('div');
+          item.className = 'game-item';
+          const startX = 14 + Math.random() * 72;
+          item.style.left = `${startX}%`;
+          item.style.top = '15%';
+          item.style.fontSize = '3.3rem';
+          item.textContent = isSock ? '🧦' : '🧀';
+          gameStageEl.appendChild(item);
+
+          let yPos = 15;
+          const fall = setInterval(() => {
+            yPos += 1.4;
+            item.style.top = `${yPos}%`;
+            if (yPos > 88) {
+              clearInterval(fall);
+              item.remove();
+            }
+          }, 35);
+
+          item.addEventListener('click', (e) => {
+            if (e.button !== 0 || fed >= goal) return;
+            clearInterval(fall);
+            item.remove();
+            if (isSock) {
+              playSillyBurp();
+              pipMouth.textContent = '🐭🤢';
+              spawnFeedback(startX, yPos, 'YUCK! Stinky sock! 🧦');
+              setTimeout(() => { if (fed < goal) pipMouth.textContent = '🐭🍽️'; }, 900);
+            } else {
+              fed++;
+              document.getElementById('missionCounter').textContent = `${fed} / ${goal}`;
+              playPopSound();
+              pipMouth.textContent = '🐭😋';
+              spawnFeedback(startX, yPos, `Yum! #${fed} 🧀`);
+              if (fed >= goal) {
+                clearInterval(spawner);
+                playFanfare();
+                launchConfetti();
+                speakToKid("Pip's tummy is full! You won the Master Chef Trophy!", false);
+                setTimeout(() => showScreen('screenBonusHub'), 2400);
+              }
+            }
+          });
+        }, 1050);
+
+        activeCleanup = () => clearInterval(spawner);
+      }
+
+      if (bonusId === 3) {
+        // BONUS 3: CUSTOM MOUSE STUDIO (COLOR FUR, BOY/GIRL OUTFITS & DRAG ACCESSORIES)
+        const goal = 3;
+        let changesMade = 0;
+
+        document.getElementById('missionTitle').textContent = "Bonus 3: Custom Mouse Studio!";
+        document.getElementById('missionPrompt').textContent = "Color your big mouse, pick clothes for boys or girls, and drag accessories onto your mouse!";
+        document.getElementById('visualCueHand').textContent = "🎨";
+        document.getElementById('visualCueText').textContent = "Click colors & outfits, then drag accessories onto your mouse!";
+        updateMouseHelper('drag', 'Click &\nDrag!');
+        document.getElementById('missionCounter').textContent = `0 / ${goal} Steps`;
+        speakToKid("Welcome to the Custom Mouse Studio! Color your big mouse, choose clothes for boys or girls, and drag fun accessories onto your mouse. Click Done Designing when you are ready!", true);
+
+        const trackStep = () => {
+          changesMade++;
+          const displayCount = Math.min(goal, changesMade);
+          document.getElementById('missionCounter').textContent = changesMade >= goal
+            ? "Ready! ⭐"
+            : `${displayCount} / ${goal} Steps`;
+        };
+
+        const studio = document.createElement('div');
+        studio.className = 'studio-layout';
+        studio.innerHTML = `
+          <!-- LEFT PANEL: FUR COLORS & OUTFITS -->
+          <div class="studio-panel">
+            <h4>🎨 1. Pick Fur Color</h4>
+            <div class="swatch-row" id="furSwatches"></div>
+
+            <h4 style="margin-top:4px;">👕👗 2. Pick Outfit</h4>
+            <div class="outfit-grid" id="outfitButtons"></div>
+          </div>
+
+          <!-- CENTER STAGE: BIG CUSTOMIZABLE MOUSE -->
+          <div class="studio-center" id="mouseCanvasZone">
+            <svg id="bigCustomMouseSvg" viewBox="0 0 260 290" style="width:100%; max-width:255px; height:auto; max-height:74%; pointer-events:none;">
+              <!-- Curly Tail -->
+              <path d="M185 225 Q245 215 235 170 Q228 145 245 135" fill="none" stroke="#fb7185" stroke-width="9" stroke-linecap="round"/>
+              <!-- Ears -->
+              <circle class="mouse-fur" cx="72" cy="58" r="36" fill="#d1d5db" stroke="#4b5563" stroke-width="5"/>
+              <circle cx="72" cy="58" r="21" fill="#fda4af"/>
+              <circle class="mouse-fur" cx="188" cy="58" r="36" fill="#d1d5db" stroke="#4b5563" stroke-width="5"/>
+              <circle cx="188" cy="58" r="21" fill="#fda4af"/>
+              <!-- Body -->
+              <ellipse class="mouse-fur" cx="130" cy="200" rx="64" ry="68" fill="#d1d5db" stroke="#4b5563" stroke-width="5"/>
+              <ellipse cx="130" cy="204" rx="40" ry="46" fill="#f8fafc" opacity="0.85"/>
+              <!-- Feet -->
+              <ellipse cx="96" cy="268" rx="22" ry="12" fill="#fda4af" stroke="#4b5563" stroke-width="4"/>
+              <ellipse cx="164" cy="268" rx="22" ry="12" fill="#fda4af" stroke="#4b5563" stroke-width="4"/>
+              <!-- Outfit Layer (Dynamic SVG shapes) -->
+              <g id="mouseOutfitLayer"></g>
+              <!-- Arms -->
+              <ellipse class="mouse-fur" cx="64" cy="186" rx="16" ry="26" transform="rotate(22 64 186)" fill="#d1d5db" stroke="#4b5563" stroke-width="4"/>
+              <ellipse class="mouse-fur" cx="196" cy="186" rx="16" ry="26" transform="rotate(-22 196 186)" fill="#d1d5db" stroke="#4b5563" stroke-width="4"/>
+              <!-- Head -->
+              <ellipse class="mouse-fur" cx="130" cy="105" rx="62" ry="52" fill="#d1d5db" stroke="#4b5563" stroke-width="5"/>
+              <!-- Eyes & Lashes -->
+              <circle cx="108" cy="96" r="9" fill="#111827"/>
+              <circle cx="152" cy="96" r="9" fill="#111827"/>
+              <circle cx="111" cy="93" r="3.2" fill="#ffffff"/>
+              <circle cx="155" cy="93" r="3.2" fill="#ffffff"/>
+              <!-- Rosy Cheeks -->
+              <ellipse cx="88" cy="114" rx="10" ry="6" fill="#fda4af" opacity="0.8"/>
+              <ellipse cx="172" cy="114" rx="10" ry="6" fill="#fda4af" opacity="0.8"/>
+              <!-- Nose & Smile -->
+              <ellipse cx="130" cy="116" rx="11" ry="8" fill="#fb7185"/>
+              <path d="M116 129 Q130 142 144 129" stroke="#4b5563" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+              <!-- Whiskers -->
+              <line x1="66" y1="110" x2="96" y2="115" stroke="#4b5563" stroke-width="3"/>
+              <line x1="66" y1="123" x2="96" y2="121" stroke="#4b5563" stroke-width="3"/>
+              <line x1="194" y1="110" x2="164" y2="115" stroke="#4b5563" stroke-width="3"/>
+              <line x1="194" y1="123" x2="164" y2="121" stroke="#4b5563" stroke-width="3"/>
+            </svg>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center; z-index:25;">
+              <button class="btn-pill btn-sound" id="btnDanceMouse" style="padding:8px 14px;">💃 Dance!</button>
+              <button class="btn-pill" id="btnClearAcc" style="padding:8px 14px; background:#e2e8f0; color:#334155;">🧹 Clear Items</button>
+              <button class="btn-pill btn-map" id="btnFinishMouse" style="padding:8px 16px;">🏆 Done Designing!</button>
+            </div>
+          </div>
+
+          <!-- RIGHT PANEL: ACCESSORIES FOR BOYS & GIRLS -->
+          <div class="studio-panel">
+            <h4>✨ 3. Click to Add & Drag!</h4>
+            <p style="font-size:0.78rem; color:#64748b; text-align:center;">Tap an item to place it, then drag it onto your mouse!</p>
+            <div class="acc-tray" id="accTray"></div>
+          </div>
+        `;
+        gameStageEl.appendChild(studio);
+
+        // 1. Fur Color Swatches
+        const furColors = [
+          { name: 'Classic Gray', hex: '#d1d5db' },
+          { name: 'Chocolate Brown', hex: '#a16207' },
+          { name: 'Creamy Vanilla', hex: '#fef3c7' },
+          { name: 'Bubblegum Pink', hex: '#f9a8d4' },
+          { name: 'Sky Blue', hex: '#7dd3fc' },
+          { name: 'Mint Green', hex: '#86efac' },
+          { name: 'Lavender Purple', hex: '#d8b4fe' },
+          { name: 'Sunny Peach', hex: '#fdba74' }
+        ];
+        const swatchContainer = document.getElementById('furSwatches');
+        furColors.forEach((c, idx) => {
+          const btn = document.createElement('button');
+          btn.className = `fur-swatch ${idx === 0 ? 'active' : ''}`;
+          btn.style.backgroundColor = c.hex;
+          btn.title = c.name;
+          btn.addEventListener('click', () => {
+            swatchContainer.querySelectorAll('.fur-swatch').forEach(s => s.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.mouse-fur').forEach(el => el.setAttribute('fill', c.hex));
+            playPopSound();
+            trackStep();
+          });
+          swatchContainer.appendChild(btn);
+        });
+
+        // 2. Clothing Outfits for Boys & Girls
+        const outfits = [
+          {
+            label: '👕 Blue Tee',
+            svg: `<path d="M74 156 L186 156 L194 226 L66 226 Z" fill="#3b82f6" stroke="#1d4ed8" stroke-width="4" rx="14"/>
+                  <circle cx="130" cy="188" r="14" fill="#facc15"/>`
+          },
+          {
+            label: '👗 Pink Dress',
+            svg: `<path d="M84 156 L176 156 L204 246 L56 246 Z" fill="#f472b6" stroke="#be185d" stroke-width="4"/>
+                  <path d="M84 156 Q130 176 176 156" fill="none" stroke="#fdf2f8" stroke-width="5"/>`
+          },
+          {
+            label: '👖 Overalls',
+            svg: `<rect x="82" y="176" width="96" height="68" rx="14" fill="#2563eb" stroke="#1e3a8a" stroke-width="4"/>
+                  <rect x="92" y="152" width="14" height="32" fill="#2563eb" stroke="#1e3a8a" stroke-width="3"/>
+                  <rect x="154" y="152" width="14" height="32" fill="#2563eb" stroke="#1e3a8a" stroke-width="3"/>
+                  <circle cx="99" cy="182" r="4" fill="#facc15"/><circle cx="161" cy="182" r="4" fill="#facc15"/>`
+          },
+          {
+            label: '🩰 Tutu Skirt',
+            svg: `<path d="M74 156 L186 156 L182 196 L78 196 Z" fill="#c084fc" stroke="#7e22ce" stroke-width="4"/>
+                  <path d="M68 196 Q90 242 110 206 Q130 246 150 206 Q170 242 192 196 Z" fill="#f0abfc" stroke="#a21caf" stroke-width="4"/>`
+          },
+          {
+            label: '🦸 Hero Cape',
+            svg: `<path d="M70 156 L42 252 L218 252 L190 156 Z" fill="#ef4444" stroke="#991b1b" stroke-width="4"/>
+                  <path d="M80 156 L180 156 L184 224 L76 224 Z" fill="#0284c7" stroke="#075985" stroke-width="4"/>
+                  <polygon points="130,170 135,183 149,183 138,191 142,204 130,196 118,204 122,191 111,183 125,183" fill="#facc15"/>`
+          },
+          {
+            label: '🥋 Vest & Tie',
+            svg: `<path d="M78 156 L182 156 L188 228 L72 228 Z" fill="#10b981" stroke="#065f46" stroke-width="4"/>
+                  <polygon points="130,158 122,174 130,206 138,174" fill="#f97316" stroke="#9a3412" stroke-width="2"/>`
+          },
+          {
+            label: '🦄 Rainbow',
+            svg: `<path d="M76 156 L184 156 L192 232 L68 232 Z" fill="#fef08a" stroke="#ca8a04" stroke-width="4"/>
+                  <path d="M96 204 A34 34 0 0 1 164 204" fill="none" stroke="#ef4444" stroke-width="6"/>
+                  <path d="M104 204 A26 26 0 0 1 156 204" fill="none" stroke="#22c55e" stroke-width="6"/>
+                  <path d="M112 204 A18 18 0 0 1 148 204" fill="none" stroke="#3b82f6" stroke-width="6"/>`
+          },
+          {
+            label: '🚫 No Outfit',
+            svg: ``
+          }
+        ];
+
+        const outfitGrid = document.getElementById('outfitButtons');
+        const outfitLayer = document.getElementById('mouseOutfitLayer');
+        outfits.forEach((o) => {
+          const btn = document.createElement('button');
+          btn.className = 'outfit-btn';
+          btn.textContent = o.label;
+          btn.addEventListener('click', () => {
+            outfitGrid.querySelectorAll('.outfit-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            outfitLayer.innerHTML = o.svg;
+            playPopSound();
+            trackStep();
+          });
+          outfitGrid.appendChild(btn);
+        });
+
+        // 3. Draggable Accessories for Boys & Girls
+        const accessories = [
+          { icon: '👑', name: 'Crown', defX: 50, defY: 14 },
+          { icon: '🎀', name: 'Pink Bow', defX: 36, defY: 16 },
+          { icon: '🧢', name: 'Cool Cap', defX: 50, defY: 14 },
+          { icon: '🎩', name: 'Top Hat', defX: 50, defY: 12 },
+          { icon: '🕶️', name: 'Sunglasses', defX: 50, defY: 32 },
+          { icon: '👓', name: 'Smart Glasses', defX: 50, defY: 32 },
+          { icon: '🌸', name: 'Flower Clip', defX: 64, defY: 18 },
+          { icon: '🎧', name: 'Headphones', defX: 50, defY: 22 },
+          { icon: '🪄', name: 'Magic Wand', defX: 74, defY: 54 },
+          { icon: '⚽', name: 'Soccer Ball', defX: 26, defY: 66 },
+          { icon: '🎸', name: 'Rock Guitar', defX: 52, defY: 62 },
+          { icon: '👜', name: 'Purse', defX: 74, defY: 64 }
+        ];
+
+        const accTray = document.getElementById('accTray');
+        const centerZone = document.getElementById('mouseCanvasZone');
+
+        accessories.forEach(acc => {
+          const chip = document.createElement('button');
+          chip.className = 'acc-chip';
+          chip.title = `Add ${acc.name}`;
+          chip.textContent = acc.icon;
+
+          chip.addEventListener('click', () => {
+            playPopSound();
+            trackStep();
+
+            const item = document.createElement('div');
+            item.className = 'placed-acc';
+            item.style.left = `${acc.defX}%`;
+            item.style.top = `${acc.defY}%`;
+            item.textContent = acc.icon;
+            item.title = 'Drag to move, or double-click to remove';
+
+            // Custom drag scoped to centerZone
+            let dragging = false;
+            const onDown = (e) => {
+              if (e.button !== undefined && e.button !== 0) return;
+              dragging = true;
+              item.classList.add('dragging');
+            };
+            const onMove = (e) => {
+              if (!dragging) return;
+              const cx = e.touches ? e.touches[0].clientX : e.clientX;
+              const cy = e.touches ? e.touches[0].clientY : e.clientY;
+              const rect = centerZone.getBoundingClientRect();
+              const xPct = Math.max(8, Math.min(92, ((cx - rect.left) / rect.width) * 100));
+              const yPct = Math.max(8, Math.min(88, ((cy - rect.top) / rect.height) * 100));
+              item.style.left = `${xPct}%`;
+              item.style.top = `${yPct}%`;
+            };
+            const onUp = () => {
+              if (!dragging) return;
+              dragging = false;
+              item.classList.remove('dragging');
+            };
+
+            item.addEventListener('mousedown', onDown);
+            item.addEventListener('touchstart', onDown, { passive: true });
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('touchmove', onMove, { passive: true });
+            window.addEventListener('mouseup', onUp);
+            window.addEventListener('touchend', onUp);
+
+            item.addEventListener('dblclick', () => {
+              playOopsSound();
+              item.remove();
+            });
+
+            centerZone.appendChild(item);
+          });
+
+          accTray.appendChild(chip);
+        });
+
+        // Dance & Clear & Finish Buttons
+        const bigMouseSvg = document.getElementById('bigCustomMouseSvg');
+        document.getElementById('btnDanceMouse').addEventListener('click', () => {
+          playMouseSqueak();
+          bigMouseSvg.animate([
+            { transform: 'rotate(0deg) scale(1)' },
+            { transform: 'rotate(-8deg) scale(1.06)' },
+            { transform: 'rotate(8deg) scale(1.06)' },
+            { transform: 'rotate(-6deg) scale(1.04)' },
+            { transform: 'rotate(0deg) scale(1)' }
+          ], { duration: 650 });
+        });
+
+        document.getElementById('btnClearAcc').addEventListener('click', () => {
+          centerZone.querySelectorAll('.placed-acc').forEach(el => el.remove());
+          playOopsSound();
+        });
+
+        document.getElementById('btnFinishMouse').addEventListener('click', () => {
+          if (changesMade < goal) {
+            playOopsSound();
+            speakToKid("Try picking a fur color, an outfit, and an accessory first!", false);
+            return;
+          }
+          playFanfare();
+          launchConfetti();
+          speakToKid("Your custom mouse looks amazing! You won the Master Designer Trophy!", false);
+          setTimeout(() => showScreen('screenBonusHub'), 2400);
+        });
+      }
+
+      if (bonusId === 4) {
+        // BONUS 4: COLOR-CODE GIGGLE WORMS (10 ACCURATE LEFT/RIGHT CLICKS)
+        const goal = 10;
+        let score = 0;
+
+        document.getElementById('missionTitle').textContent = "Bonus 4: Color-Code Giggle Worms";
+        document.getElementById('missionPrompt').textContent = "Left-click PINK worms and Right-click BLUE worms until you reach 10!";
+        document.getElementById('visualCueHand').textContent = "👈👉";
+        document.getElementById('visualCueText').textContent = "PINK = Left-Click 👈 | BLUE = Right-Click 👉";
+        updateMouseHelper('both', 'Left &\nRight Click');
+        document.getElementById('missionCounter').textContent = `0 / ${goal}`;
+        speakToKid("Bonus Challenge 4! Left-click the pink worms and right-click the blue worms until you reach 10!", true);
+
+        const holeCoords = [
+          { x: 25, y: 34 }, { x: 50, y: 34 }, { x: 75, y: 34 },
+          { x: 36, y: 68 }, { x: 64, y: 68 }
+        ];
+
+        holeCoords.forEach((pt, idx) => {
+          const hole = document.createElement('div');
+          hole.className = 'worm-hole';
+          hole.style.left = `${pt.x}%`;
+          hole.style.top = `${pt.y}%`;
+
+          let isBlue = idx % 2 === 1;
+          const renderWorm = () => {
+            hole.innerHTML = `
+              <div class="worm-character">${isBlue ? '🐛' : '🪱'}</div>
+              <div class="worm-tag" style="background:${isBlue ? '#0284c7' : '#db2777'};">
+                ${isBlue ? 'BLUE 👉 Right' : 'PINK 👈 Left'}
+              </div>
+            `;
+          };
+          renderWorm();
+
+          hole.addEventListener('mousedown', (e) => {
+            if (score >= goal) return;
+            const correctRight = isBlue && e.button === 2;
+            const correctLeft = !isBlue && e.button === 0;
+
+            if (correctRight || correctLeft) {
+              score++;
+              document.getElementById('missionCounter').textContent = `${score} / ${goal}`;
+              playBoingSound();
+              spawnFeedback(pt.x, pt.y - 16, `Boing! #${score} 🎉`);
+              isBlue = Math.random() < 0.5;
+              renderWorm();
+
+              if (score >= goal) {
+                playFanfare();
+                launchConfetti();
+                speakToKid("Awesome sorting! You won the Giggle Worm Champion Trophy!", false);
+                setTimeout(() => showScreen('screenBonusHub'), 2400);
+              }
+            } else {
+              playOopsSound();
+              spawnFeedback(pt.x, pt.y - 16, isBlue ? 'Use RIGHT-Click! 👉' : 'Use LEFT-Click! 👈');
+            }
+          });
+
+          gameStageEl.appendChild(hole);
+        });
+      }
+    }
+
+    /* ==========================================================================
+       9. GLOBAL EVENT LISTENERS & INITIALIZATION
+       ========================================================================== */
+    document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    document.getElementById('btnStartAdventure').addEventListener('click', () => {
+      playMouseSqueak();
+      renderMissionMap();
+      showScreen('screenMap');
+      speakToKid("Click your glowing red stop on the forest trail map to begin!", true);
+    });
+
+    document.getElementById('btnOpenMap').addEventListener('click', () => {
+      playPopSound();
+      renderMissionMap();
+      showScreen('screenMap');
+      speakToKid("Here is the forest trail map! Click your next stop.", true);
+    });
+
+    document.getElementById('btnOpenBonus').addEventListener('click', () => {
+      playBoingSound();
+      showScreen('screenBonusHub');
+      speakToKid("Welcome to the Early Finishers Silly Playzone! Pick a trophy challenge!", true);
+    });
+
+    document.getElementById('btnBackFromBonus').addEventListener('click', () => {
+      playPopSound();
+      renderMissionMap();
+      showScreen('screenMap');
+    });
+
+    document.querySelectorAll('.bonus-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const bonusId = Number(card.dataset.bonus);
+        playPopSound();
+        launchBonusGame(bonusId);
+      });
+    });
+
+    document.getElementById('btnRepeatVoice').addEventListener('click', () => {
+      if (lastSpokenPrompt) {
+        speakToKid(lastSpokenPrompt, false);
+      }
+    });
+
+    document.getElementById('btnSqueakPip').addEventListener('click', () => {
+      playMouseSqueak();
+      spawnFeedback(50, 20, 'Squeak! 🐭💕');
+    });
+
+    const btnToggleVoice = document.getElementById('btnToggleVoice');
+    btnToggleVoice.addEventListener('click', () => {
+      state.voiceEnabled = !state.voiceEnabled;
+      btnToggleVoice.textContent = state.voiceEnabled ? '🗣️ Voice On' : '🔇 Voice Off';
+      if (!state.voiceEnabled && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      } else if (state.voiceEnabled) {
+        speakToKid("Voice is on!", false);
+      }
+      saveState();
+    });
+
+    const btnToggleSound = document.getElementById('btnToggleSound');
+    btnToggleSound.addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      btnToggleSound.textContent = state.soundEnabled ? '🔊 SFX On' : '🔇 SFX Off';
+      if (state.soundEnabled) playPopSound();
+      saveState();
+    });
+
+    document.getElementById('btnNextMission').addEventListener('click', () => {
+      document.getElementById('celebrateModal').classList.remove('active');
+      playPopSound();
+      if (state.completed.length >= 10) {
+        showScreen('screenBonusHub');
+        speakToKid("Welcome to the Bonus Playzone!", true);
+      } else {
+        renderMissionMap();
+        showScreen('screenMap');
+        speakToKid("Great job! Click your next glowing trail stop!", true);
+      }
+    });
+
+    /* Teacher Controls */
+    const teacherModal = document.getElementById('teacherModal');
+    document.getElementById('btnTeacher').addEventListener('click', () => {
+      teacherModal.classList.add('active');
+    });
+    document.getElementById('btnCloseTeacher').addEventListener('click', () => {
+      teacherModal.classList.remove('active');
+    });
+    document.getElementById('btnOpenBonusFromTeacher').addEventListener('click', () => {
+      teacherModal.classList.remove('active');
+      showScreen('screenBonusHub');
+    });
+    document.getElementById('btnUnlockAll').addEventListener('click', () => {
+      state.unlockedAll = true;
+      saveState();
+      renderMissionMap();
+      teacherModal.classList.remove('active');
+      playUnlockSound();
+    });
+    document.getElementById('btnResetProgress').addEventListener('click', () => {
+      state.completed = [];
+      state.unlockedAll = false;
+      saveState();
+      renderBadgeBar();
+      renderMissionMap();
+      teacherModal.classList.remove('active');
+      showScreen('screenWelcome');
+    });
+
+    /* Initialize App on Load */
+    window.addEventListener('load', () => {
+      loadState();
+      btnToggleVoice.textContent = state.voiceEnabled ? '🗣️ Voice On' : '🔇 Voice Off';
+      btnToggleSound.textContent = state.soundEnabled ? '🔊 SFX On' : '🔇 SFX Off';
+      renderBadgeBar();
+      renderMissionMap();
+    });
+  </script>
+</body>
+</html>
