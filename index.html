@@ -1334,10 +1334,10 @@
             <span class="bonus-skill-tag">🎨 Click + Drag & Drop</span>
           </div>
           <div class="bonus-card" data-bonus="4">
-            <div class="bonus-card-emoji">🪱🎉</div>
-            <h3>Color-Code Giggle Worms</h3>
-            <p>Left-click 5 PINK worms and Right-click 5 BLUE worms to fill the party meter!</p>
-            <span class="bonus-skill-tag">👈 Goal: 10 Sorted Clicks 👉</span>
+            <div class="bonus-card-emoji">🍱🗑️</div>
+            <h3>Pip's Lunchbox Sort!</h3>
+            <p>Drag 8 yummy snacks into Pip's Lunchbox and toss the stinky socks & rocks into the Trash!</p>
+            <span class="bonus-skill-tag">✊ Drag & Drop Sorting</span>
           </div>
         </div>
       </div>
@@ -1953,6 +1953,7 @@
       let started = false;
       let finished = false;
       const hitCheckpoints = new Set();
+      let drawnTrail = [];
 
       const startMarker = document.createElement('div');
       startMarker.style.cssText = `
@@ -1979,6 +1980,7 @@
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
 
+        // Outer border of the path
         ctx.beginPath();
         points.forEach((p, idx) => {
           const px = (p.x / 100) * canvas.width;
@@ -1990,18 +1992,36 @@
         ctx.lineWidth = 74;
         ctx.stroke();
 
-        ctx.strokeStyle = started ? '#fef08a' : pathColor;
+        // Inner base path
+        ctx.strokeStyle = started ? '#fef9c3' : pathColor;
         ctx.lineWidth = 58;
         ctx.stroke();
 
-        points.forEach((p, idx) => {
-          const px = (p.x / 100) * canvas.width;
-          const py = (p.y / 100) * canvas.height;
+        // Subtle dashed center guide line
+        ctx.save();
+        ctx.setLineDash([14, 14]);
+        ctx.strokeStyle = 'rgba(180, 83, 9, 0.32)';
+        ctx.lineWidth = 5;
+        ctx.stroke();
+        ctx.restore();
+
+        // Live drawn path created by the student's cursor!
+        if (drawnTrail.length > 1) {
           ctx.beginPath();
-          ctx.arc(px, py, 14, 0, Math.PI * 2);
-          ctx.fillStyle = hitCheckpoints.has(idx) ? '#22c55e' : 'rgba(255,255,255,0.65)';
-          ctx.fill();
-        });
+          drawnTrail.forEach((pt, idx) => {
+            const tx = pt.xPct * canvas.width;
+            const ty = pt.yPct * canvas.height;
+            if (idx === 0) ctx.moveTo(tx, ty);
+            else ctx.lineTo(tx, ty);
+          });
+          ctx.strokeStyle = '#22c55e';
+          ctx.lineWidth = 22;
+          ctx.stroke();
+
+          ctx.strokeStyle = '#bbf7d0';
+          ctx.lineWidth = 8;
+          ctx.stroke();
+        }
       }
 
       draw();
@@ -2018,8 +2038,9 @@
         if (!started && Math.hypot(mx - sx, my - sy) < 52) {
           started = true;
           hitCheckpoints.add(0);
+          drawnTrail = [{ xPct: mx / rect.width, yPct: my / rect.height }];
           playPopSound();
-          spawnFeedback(points[0].x, points[0].y - 12, 'Go Pip! 🐾');
+          spawnFeedback(points[0].x, points[0].y - 12, 'Go Pip! Draw the trail! 🐾');
           draw();
           return;
         }
@@ -2045,18 +2066,22 @@
         if (!onTrack) {
           started = false;
           hitCheckpoints.clear();
+          drawnTrail = [];
           playOopsSound();
           spawnFeedback((mx / rect.width) * 100, (my / rect.height) * 100, 'Oops! Back to Pip!');
           draw();
           return;
         }
 
+        drawnTrail.push({ xPct: mx / rect.width, yPct: my / rect.height });
         draw();
 
         const gx = (points[points.length - 1].x / 100) * rect.width;
         const gy = (points[points.length - 1].y / 100) * rect.height;
         if (hitCheckpoints.size >= points.length - 1 && Math.hypot(mx - gx, my - gy) < 55) {
           finished = true;
+          drawnTrail.push({ xPct: points[points.length - 1].x / 100, yPct: points[points.length - 1].y / 100 });
+          draw();
           playUnlockSound();
           spawnFeedback(points[points.length - 1].x, points[points.length - 1].y - 12, 'Made it! 🎉');
           onComplete();
@@ -2981,66 +3006,96 @@
       }
 
       if (bonusId === 4) {
-        // BONUS 4: COLOR-CODE GIGGLE WORMS (10 ACCURATE LEFT/RIGHT CLICKS)
-        const goal = 10;
-        let score = 0;
-
-        document.getElementById('missionTitle').textContent = "Bonus 4: Color-Code Giggle Worms";
-        document.getElementById('missionPrompt').textContent = "Left-click PINK worms and Right-click BLUE worms until you reach 10!";
-        document.getElementById('visualCueHand').textContent = "👈👉";
-        document.getElementById('visualCueText').textContent = "PINK = Left-Click 👈 | BLUE = Right-Click 👉";
-        updateMouseHelper('both', 'Left &\nRight Click');
-        document.getElementById('missionCounter').textContent = `0 / ${goal}`;
-        speakToKid("Bonus Challenge 4! Left-click the pink worms and right-click the blue worms until you reach 10!", true);
-
-        const holeCoords = [
-          { x: 25, y: 34 }, { x: 50, y: 34 }, { x: 75, y: 34 },
-          { x: 36, y: 68 }, { x: 64, y: 68 }
+        // BONUS 4: PIP'S HUNGRY LUNCHBOX SORT (DRAG & DROP 12 ITEMS)
+        const items = [
+          { type: 'food', icon: '🧀', name: 'Cheese', x: 14, y: 22 },
+          { type: 'trash', icon: '🧦', name: 'Stinky Sock', x: 28, y: 34 },
+          { type: 'food', icon: '🍓', name: 'Strawberry', x: 42, y: 20 },
+          { type: 'trash', icon: '🥾', name: 'Muddy Boot', x: 56, y: 34 },
+          { type: 'food', icon: '🍎', name: 'Apple', x: 70, y: 22 },
+          { type: 'trash', icon: '🪨', name: 'Heavy Rock', x: 84, y: 34 },
+          { type: 'food', icon: '🥕', name: 'Carrot', x: 18, y: 48 },
+          { type: 'food', icon: '🧁', name: 'Cupcake', x: 34, y: 50 },
+          { type: 'trash', icon: '🍂', name: 'Dry Leaf', x: 50, y: 48 },
+          { type: 'food', icon: '🍌', name: 'Banana', x: 66, y: 50 },
+          { type: 'food', icon: '🍪', name: 'Cookie', x: 82, y: 48 },
+          { type: 'food', icon: '🍇', name: 'Grapes', x: 50, y: 28 }
         ];
+        const goal = items.length;
+        let sorted = 0;
 
-        holeCoords.forEach((pt, idx) => {
-          const hole = document.createElement('div');
-          hole.className = 'worm-hole';
-          hole.style.left = `${pt.x}%`;
-          hole.style.top = `${pt.y}%`;
+        document.getElementById('missionTitle').textContent = "Bonus 4: Pip's Lunchbox Sort!";
+        document.getElementById('missionPrompt').textContent = "Drag all yummy foods into Pip's Lunchbox and toss the stinky socks, boots, rocks & leaves into the Trash!";
+        document.getElementById('visualCueHand').textContent = "✊";
+        document.getElementById('visualCueText').textContent = "Yummy Food ➡️ Lunchbox 🍱 | Silly Junk ➡️ Trash Bin 🗑️";
+        updateMouseHelper('drag', 'Drag &\nDrop');
+        document.getElementById('missionCounter').textContent = `0 / ${goal}`;
+        speakToKid("Bonus Challenge 4! Drag all the yummy foods into Pip's Lunchbox, and drag the stinky socks, boots, rocks, and leaves into the Trash Bin!", true);
 
-          let isBlue = idx % 2 === 1;
-          const renderWorm = () => {
-            hole.innerHTML = `
-              <div class="worm-character">${isBlue ? '🐛' : '🪱'}</div>
-              <div class="worm-tag" style="background:${isBlue ? '#0284c7' : '#db2777'};">
-                ${isBlue ? 'BLUE 👉 Right' : 'PINK 👈 Left'}
-              </div>
-            `;
-          };
-          renderWorm();
+        const lunchbox = document.createElement('div');
+        lunchbox.className = 'drop-zone';
+        lunchbox.style.cssText = `
+          left:26%; top:78%; width:230px; height:140px;
+          background:linear-gradient(180deg, #fef08a 0%, #fde047 100%);
+          border:5px dashed #ca8a04; color:#713f12; font-size:1.05rem;
+        `;
+        lunchbox.innerHTML = `<div style="font-size:2.6rem;">🍱</div><div>Pip's Yummy Lunchbox</div>`;
+        gameStageEl.appendChild(lunchbox);
 
-          hole.addEventListener('mousedown', (e) => {
-            if (score >= goal) return;
-            const correctRight = isBlue && e.button === 2;
-            const correctLeft = !isBlue && e.button === 0;
+        const trashBin = document.createElement('div');
+        trashBin.className = 'drop-zone';
+        trashBin.style.cssText = `
+          left:74%; top:78%; width:230px; height:140px;
+          background:linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
+          border:5px dashed #475569; color:#1e293b; font-size:1.05rem;
+        `;
+        trashBin.innerHTML = `<div style="font-size:2.6rem;">🗑️</div><div>Silly Junk Trash Bin</div>`;
+        gameStageEl.appendChild(trashBin);
 
-            if (correctRight || correctLeft) {
-              score++;
-              document.getElementById('missionCounter').textContent = `${score} / ${goal}`;
-              playBoingSound();
-              spawnFeedback(pt.x, pt.y - 16, `Boing! #${score} 🎉`);
-              isBlue = Math.random() < 0.5;
-              renderWorm();
+        items.forEach(obj => {
+          const el = document.createElement('div');
+          el.className = 'game-item draggable-item';
+          el.style.left = `${obj.x}%`;
+          el.style.top = `${obj.y}%`;
+          el.textContent = obj.icon;
 
-              if (score >= goal) {
+          makeDraggable(el, (dragEl) => {
+            const r = dragEl.getBoundingClientRect();
+            const rightZone = obj.type === 'food' ? lunchbox : trashBin;
+            const wrongZone = obj.type === 'food' ? trashBin : lunchbox;
+            const tRect = rightZone.getBoundingClientRect();
+            const wRect = wrongZone.getBoundingClientRect();
+
+            const inRight = !(r.right < tRect.left || r.left > tRect.right || r.bottom < tRect.top || r.top > tRect.bottom);
+            const inWrong = !(r.right < wRect.left || r.left > wRect.right || r.bottom < wRect.top || r.top > wRect.bottom);
+
+            if (inRight) {
+              dragEl.remove();
+              sorted++;
+              document.getElementById('missionCounter').textContent = `${sorted} / ${goal}`;
+              if (obj.type === 'food') {
+                playPopSound();
+                spawnFeedback(26, 63, `Yum! ${obj.name} in Lunchbox! 🍱`);
+              } else {
+                playBoingSound();
+                spawnFeedback(74, 63, `Tossed ${obj.name}! 🗑️`);
+              }
+
+              if (sorted >= goal) {
                 playFanfare();
                 launchConfetti();
-                speakToKid("Awesome sorting! You won the Giggle Worm Champion Trophy!", false);
+                speakToKid("Pip's lunchbox is packed and the forest is clean! You won the Super Sorter Trophy!", false);
                 setTimeout(() => showScreen('screenBonusHub'), 2400);
               }
-            } else {
+            } else if (inWrong) {
               playOopsSound();
-              spawnFeedback(pt.x, pt.y - 16, isBlue ? 'Use RIGHT-Click! 👉' : 'Use LEFT-Click! 👈');
+              dragEl.style.left = `${obj.x}%`;
+              dragEl.style.top = `${obj.y}%`;
+              spawnFeedback(50, 52, obj.type === 'food' ? "Don't trash yummy food! 🍱" : "Yuck! Put that in the Trash! 🗑️");
             }
           });
 
-          gameStageEl.appendChild(hole);
+          gameStageEl.appendChild(el);
         });
       }
     }
